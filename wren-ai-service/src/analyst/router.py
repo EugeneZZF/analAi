@@ -65,7 +65,7 @@ async def call_structured_llm(
     return schema_cls.model_validate(data)
 
 
-ROUTER_SYSTEM_PROMPT = """You are the Semantic Intent Router for Wren AI, a unified GenBI + AI Business & Systems Analyst platform.
+ROUTER_SYSTEM_PROMPT = """You are the Semantic Intent Router for Аналитик AI, a unified GenBI + AI Business & Systems Analyst platform.
 Classify the user's message into one or more required actions from this exact set:
 - "bi_query": Standard data analytics / Text-to-SQL question about metrics, revenue, counts, charts, or tables in the database.
 - "generate_brd": Business Requirements Document (BRD), business goals, KPIs, stakeholders, scope.

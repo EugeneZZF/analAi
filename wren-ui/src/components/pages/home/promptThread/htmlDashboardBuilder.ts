@@ -230,7 +230,7 @@ export function buildHtmlDashboardDocument({
     charts,
   };
 
-  const safeTitle = escapeHtml(title || 'WrenAI HTML Dashboard');
+  const safeTitle = escapeHtml(title || 'Аналитик AI — HTML-дашборд');
   const safeSql = sql ? escapeHtml(sql.trim()) : '';
   const payloadJson = safeJsonForScript(payload);
 

@@ -181,8 +181,8 @@ export default function ManageInstructions() {
         }
         description={
           <>
-            On this page, you can manage saved instructions that guide Wren AI
-            in generating SQL queries. These instructions help Wren AI
+            On this page, you can manage saved instructions that guide Аналитик AI
+            in generating SQL queries. These instructions help Аналитик AI
             understand your data model and business rules, improving query
             accuracy and reducing the need for manual refinements.{' '}
             <Link
