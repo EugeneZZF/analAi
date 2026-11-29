@@ -5,7 +5,7 @@ ENV VIRTUAL_ENV=/app/.venv \
 
 WORKDIR /app
 
-RUN /app/.venv/bin/pip install --no-cache-dir fastembed
+RUN /app/.venv/bin/pip install --no-cache-dir fastembed networkx langgraph
 
 COPY src src
 COPY skills skills

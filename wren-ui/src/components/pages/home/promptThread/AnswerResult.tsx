@@ -23,8 +23,11 @@ import TextBasedAnswer, {
 } from '@/components/pages/home/promptThread/TextBasedAnswer';
 import HtmlDashboardAnswer from '@/components/pages/home/promptThread/HtmlDashboardAnswer';
 import Preparation from '@/components/pages/home/preparation';
+import MarkdownBlock from '@/components/editor/MarkdownBlock';
+import ArtifactList from '@/components/pages/home/promptThread/artifacts/ArtifactList';
 import {
   AskingTaskStatus,
+  AskingTaskType,
   ThreadResponse,
   ThreadResponseAnswerDetail,
   ThreadResponseAnswerStatus,
@@ -215,12 +218,25 @@ export default function AnswerResult(props: Props) {
     adjustmentTask,
     answerDetail,
     breakdownDetail,
+    artifacts,
     id,
     question,
     sql,
     view,
     adjustment,
   } = threadResponse;
+
+  const resolvedArtifacts =
+    artifacts && artifacts.length > 0
+      ? artifacts
+      : askingTask?.artifacts || [];
+
+  const isAnalystResponse =
+    askingTask?.type === AskingTaskType.ANALYST ||
+    resolvedArtifacts.length > 0;
+
+  const analystSummary =
+    answerDetail?.content || askingTask?.analystSummary || '';
 
   const resultStyle = isLastThreadResponse
     ? { minHeight: 'calc(100vh - (194px))' }
@@ -242,7 +258,7 @@ export default function AnswerResult(props: Props) {
 
   // initialize generate answer
   useEffect(() => {
-    if (isBreakdownOnly) return;
+    if (isBreakdownOnly || isAnalystResponse) return;
     if (
       canGenerateAnswer(askingTask, adjustmentTask) &&
       isNeedGenerateAnswer(answerDetail)
@@ -300,7 +316,45 @@ export default function AnswerResult(props: Props) {
         data={threadResponse}
         minimized={isAnswerPrepared}
       />
-      {showAnswerTabs && (
+      {showAnswerTabs && isAnalystResponse && (
+        <>
+          <StyledTabs type="card" size="small" onTabClick={onTabClick}>
+            <Tabs.TabPane
+              key={ANSWER_TAB_KEYS.ANSWER}
+              tab={
+                <div className="select-none">
+                  <CheckCircleFilled className="mr-2" />
+                  <Text>Answer & Artifacts</Text>
+                </div>
+              }
+            >
+              <div className="p-4">
+                {analystSummary && <MarkdownBlock content={analystSummary} />}
+                <ArtifactList artifacts={resolvedArtifacts} />
+              </div>
+            </Tabs.TabPane>
+            {sql && (
+              <Tabs.TabPane
+                key={ANSWER_TAB_KEYS.VIEW_SQL}
+                tab={
+                  <div className="select-none">
+                    <CodeFilled className="mr-2" />
+                    <Text>View SQL</Text>
+                  </div>
+                }
+              >
+                <ViewSQLTabContent {...props} />
+              </Tabs.TabPane>
+            )}
+          </StyledTabs>
+          {renderRecommendedQuestions(
+            isLastThreadResponse,
+            recommendedQuestionProps,
+            onSelectRecommendedQuestion,
+          )}
+        </>
+      )}
+      {showAnswerTabs && !isAnalystResponse && (
         <>
           <StyledTabs type="card" size="small" onTabClick={onTabClick}>
             {!isBreakdownOnly && (

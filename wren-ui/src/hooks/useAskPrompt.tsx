@@ -55,8 +55,11 @@ export const canFetchThreadResponse = (askingTask: AskingTask) =>
   askingTask?.status !== AskingTaskStatus.STOPPED;
 
 export const isReadyToThreadResponse = (askingTask: AskingTask) =>
-  askingTask?.status === AskingTaskStatus.SEARCHING &&
-  askingTask?.type === AskingTaskType.TEXT_TO_SQL;
+  (askingTask?.status === AskingTaskStatus.SEARCHING &&
+    askingTask?.type === AskingTaskType.TEXT_TO_SQL) ||
+  (askingTask?.type === AskingTaskType.ANALYST &&
+    (askingTask?.status === AskingTaskStatus.GENERATING ||
+      askingTask?.status === AskingTaskStatus.FINISHED));
 
 export const isRecommendedFinished = (status: RecommendedQuestionsTaskStatus) =>
   [
@@ -79,7 +82,8 @@ const isNeedRecommendedQuestions = (askingTask: AskingTask) => {
 };
 
 const isNeedPreparing = (askingTask: AskingTask) =>
-  askingTask?.type === AskingTaskType.TEXT_TO_SQL;
+  askingTask?.type === AskingTaskType.TEXT_TO_SQL ||
+  askingTask?.type === AskingTaskType.ANALYST;
 
 const handleUpdateThreadCache = (
   threadId: number,

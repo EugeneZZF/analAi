@@ -295,6 +295,16 @@ export const CommonAskingTaskFragmentDoc = gql`
   traceId
   queryId
   appliedSkills
+  analystSummary
+  artifacts {
+    id
+    type
+    title
+    content
+    structuredData
+    exportFilename
+    metadata
+  }
 }
     ${CommonErrorFragmentDoc}`;
 export const CommonResponseFragmentDoc = gql`
@@ -334,6 +344,15 @@ export const CommonResponseFragmentDoc = gql`
     sql
     traceId
     invalidSql
+  }
+  artifacts {
+    id
+    type
+    title
+    content
+    structuredData
+    exportFilename
+    metadata
   }
 }
     ${CommonBreakdownDetailFragmentDoc}

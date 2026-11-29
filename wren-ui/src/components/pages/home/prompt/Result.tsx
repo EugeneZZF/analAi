@@ -160,8 +160,11 @@ const IntentionFinished = (props: Props) => {
   const { type } = data;
 
   useEffect(() => {
-    // create an empty response first if this is a text to sql task
-    if (type === AskingTaskType.TEXT_TO_SQL) {
+    // create an empty response first if this is a text to sql or analyst task
+    if (
+      type === AskingTaskType.TEXT_TO_SQL ||
+      type === AskingTaskType.ANALYST
+    ) {
       onIntentSQLAnswer && onIntentSQLAnswer();
     }
   }, [type]);

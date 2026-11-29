@@ -624,6 +624,17 @@ export const typeDefs = gql`
     GENERAL
     TEXT_TO_SQL
     MISLEADING_QUERY
+    ANALYST
+  }
+
+  type ArtifactPayload {
+    id: String!
+    type: String!
+    title: String!
+    content: String!
+    structuredData: JSON
+    exportFilename: String!
+    metadata: JSON
   }
 
   enum ChartTaskStatus {
@@ -670,6 +681,8 @@ export const typeDefs = gql`
     traceId: String
     queryId: String
     appliedSkills: [String!]
+    artifacts: [ArtifactPayload!]
+    analystSummary: String
   }
 
   input InstantRecommendedQuestionsInput {
@@ -821,6 +834,7 @@ export const typeDefs = gql`
     askingTask: AskingTask
     adjustment: ThreadResponseAdjustment
     adjustmentTask: AdjustmentTask
+    artifacts: [ArtifactPayload!]
   }
 
   # Thread only consists of basic information of a thread

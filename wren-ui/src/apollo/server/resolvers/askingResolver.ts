@@ -64,6 +64,8 @@ export interface AskingTask {
   traceId?: string;
   queryId?: string;
   appliedSkills?: string[];
+  artifacts?: any[];
+  analystSummary?: string;
 }
 
 // DetailedThread is a type that represents a detailed thread, which is a thread with responses.
@@ -824,6 +826,8 @@ export class AskingResolver {
         : null,
       traceId: askingTask.traceId,
       appliedSkills: askingTask.appliedSkills || [],
+      artifacts: askingTask.artifacts || [],
+      analystSummary: askingTask.analystSummary,
     };
   }
 }

@@ -60,9 +60,28 @@ export interface AskStep {
   cteName: string;
 }
 
+export interface ArtifactPayload {
+  id: string;
+  type: 'brd' | 'srs' | 'user_stories' | 'use_cases' | 'bpmn' | 'erd' | 'openapi' | string;
+  title: string;
+  content: string;
+  structuredData?: Record<string, any> | null;
+  exportFilename: string;
+  metadata?: Record<string, any> | null;
+}
+
 export interface AskHistory {
   sql: string;
   question: string;
+  artifacts?: Array<{
+    id: string;
+    type: string;
+    title: string;
+    content?: string;
+    structured_data?: Record<string, any> | null;
+    export_filename?: string;
+    metadata?: Record<string, any> | null;
+  }>;
 }
 
 export interface ProjectConfigurations {
@@ -73,6 +92,7 @@ export interface ProjectConfigurations {
 export interface AskInput {
   query: string;
   deployId: string;
+  mdl?: string;
   histories?: ThreadResponse[];
   configurations?: ProjectConfigurations;
   skillIds?: string[];
@@ -97,6 +117,7 @@ export enum AskResultType {
   GENERAL = 'GENERAL',
   TEXT_TO_SQL = 'TEXT_TO_SQL',
   MISLEADING_QUERY = 'MISLEADING_QUERY',
+  ANALYST = 'ANALYST',
 }
 
 // if it's view, viewId will be returned as well. It means the candidate is originally saved in mdl as a view.
@@ -145,6 +166,8 @@ export type AskResult = AskResponse<
   invalidSql?: string;
   traceId?: string;
   appliedSkills?: string[];
+  artifacts?: ArtifactPayload[];
+  analystSummary?: string;
 };
 
 export enum RecommendationQuestionStatus {

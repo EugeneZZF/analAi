@@ -86,6 +86,16 @@ const COMMON_ASKING_TASK = gql`
     traceId
     queryId
     appliedSkills
+    analystSummary
+    artifacts {
+      id
+      type
+      title
+      content
+      structuredData
+      exportFilename
+      metadata
+    }
   }
   ${COMMON_ERROR}
 `;
@@ -117,6 +127,15 @@ const COMMON_RESPONSE = gql`
     adjustment {
       type
       payload
+    }
+    artifacts {
+      id
+      type
+      title
+      content
+      structuredData
+      exportFilename
+      metadata
     }
     adjustmentTask {
       queryId

@@ -249,6 +249,7 @@ export class WrenAIAdaptor implements IWrenAIAdaptor {
       const res = await axios.post(`${this.wrenAIBaseEndpoint}/v1/asks`, {
         query: input.query,
         id: input.deployId,
+        mdl: input.mdl,
         histories: this.transformHistoryInput(input.histories),
         configurations: input.configurations,
         skill_ids: input.skillIds,
@@ -944,6 +945,16 @@ export class WrenAIAdaptor implements IWrenAIAdaptor {
       sqlpairId: candidate?.sqlpairId ? Number(candidate.sqlpairId) : null,
     }));
 
+    const artifacts = (body?.artifacts || []).map((art: any) => ({
+      id: art.id,
+      type: art.type,
+      title: art.title,
+      content: art.content,
+      structuredData: art.structured_data ?? art.structuredData ?? null,
+      exportFilename: art.export_filename ?? art.exportFilename ?? `${art.type}.txt`,
+      metadata: art.metadata ?? {},
+    }));
+
     return {
       type: body?.type,
       status: status as AskResultStatus,
@@ -956,6 +967,8 @@ export class WrenAIAdaptor implements IWrenAIAdaptor {
       invalidSql: body?.invalid_sql,
       traceId: body?.trace_id,
       appliedSkills: body?.applied_skills || [],
+      artifacts,
+      analystSummary: body?.analyst_summary,
     };
   }
 
@@ -1053,8 +1066,16 @@ export class WrenAIAdaptor implements IWrenAIAdaptor {
 
     // make it snake_case
     return histories.map((history) => ({
-      sql: history.sql,
+      sql: history.sql || '',
       question: history.question,
+      artifacts: (history.artifacts || []).map((art) => ({
+        id: art.id,
+        type: art.type,
+        title: art.title,
+        structured_data: art.structuredData ?? null,
+        export_filename: art.exportFilename,
+        metadata: art.metadata ?? {},
+      })),
     }));
   }
 }

@@ -594,6 +594,16 @@ export class AskingService implements IAskingService {
   ): Promise<Task> {
     const { threadId, language } = payload;
     const deployId = await this.getDeployId();
+    let mdl: string | undefined;
+    try {
+      const project = await this.projectService.getCurrentProject();
+      const lastDeploy = await this.deployService.getLastDeployment(project.id);
+      if (lastDeploy?.manifest) {
+        mdl = JSON.stringify(lastDeploy.manifest);
+      }
+    } catch (err) {
+      logger.debug(`Could not load manifest for MDL context: ${err}`);
+    }
 
     // if it's a follow-up question, then the input will have a threadId
     // then use the threadId to get the sql and get the steps of last thread response
@@ -606,6 +616,7 @@ export class AskingService implements IAskingService {
       skillIds: input.skillIds,
       histories,
       deployId,
+      mdl,
       configurations: { language },
       rerunFromCancelled,
       previousTaskId,
@@ -687,11 +698,23 @@ export class AskingService implements IAskingService {
       summary: input.question,
     });
 
+    const isAnalystReady =
+      input.trackedAskingResult?.artifacts &&
+      input.trackedAskingResult.artifacts.length > 0;
     const threadResponse = await this.threadResponseRepository.createOne({
       threadId: thread.id,
       question: input.question,
       sql: input.sql,
       askingTaskId: input.trackedAskingResult?.taskId,
+      ...(isAnalystReady
+        ? {
+            artifacts: input.trackedAskingResult.artifacts,
+            answerDetail: {
+              status: 'FINISHED',
+              content: input.trackedAskingResult.analystSummary || '',
+            },
+          }
+        : {}),
     });
 
     // if queryId is provided, update asking task
@@ -743,11 +766,23 @@ export class AskingService implements IAskingService {
       throw new Error(`Thread ${threadId} not found`);
     }
 
+    const isAnalystReady =
+      input.trackedAskingResult?.artifacts &&
+      input.trackedAskingResult.artifacts.length > 0;
     const threadResponse = await this.threadResponseRepository.createOne({
       threadId: thread.id,
       question: input.question,
       sql: input.sql,
       askingTaskId: input.trackedAskingResult?.taskId,
+      ...(isAnalystReady
+        ? {
+            artifacts: input.trackedAskingResult.artifacts,
+            answerDetail: {
+              status: 'FINISHED',
+              content: input.trackedAskingResult.analystSummary || '',
+            },
+          }
+        : {}),
     });
 
     // if queryId is provided, update asking task
@@ -1058,7 +1093,7 @@ export class AskingService implements IAskingService {
   private async getDeployId() {
     const { id } = await this.projectService.getCurrentProject();
     const lastDeploy = await this.deployService.getLastDeployment(id);
-    return lastDeploy.hash;
+    return lastDeploy?.hash || '';
   }
 
   public async adjustThreadResponseWithSQL(
@@ -1177,8 +1212,11 @@ export class AskingService implements IAskingService {
       );
     }
 
-    // filter out the thread response with empty sql
-    return responses.filter((response) => response.sql);
+    // filter out the thread response with empty sql and empty artifacts
+    return responses.filter(
+      (response) =>
+        response.sql || (response.artifacts && response.artifacts.length > 0),
+    );
   }
 
   private getThreadRecommendationQuestionsConfig(project: Project) {

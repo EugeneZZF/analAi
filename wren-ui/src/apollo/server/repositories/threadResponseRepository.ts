@@ -5,7 +5,7 @@ import {
   IQueryOptions,
 } from './baseRepository';
 import { camelCase, isPlainObject, mapKeys, mapValues } from 'lodash';
-import { AskResultStatus } from '@server/models/adaptor';
+import { AskResultStatus, ArtifactPayload } from '@server/models/adaptor';
 
 export interface DetailStep {
   summary: string;
@@ -73,6 +73,7 @@ export interface ThreadResponse {
   breakdownDetail?: ThreadResponseBreakdownDetail; // Thread response breakdown detail
   chartDetail?: ThreadResponseChartDetail; // Thread response chart detail
   adjustment?: ThreadResponseAdjustment; // Thread response adjustment
+  artifacts?: ArtifactPayload[]; // AI Business & Systems Analyst artifacts
 }
 
 export interface IThreadResponseRepository
@@ -92,6 +93,7 @@ export class ThreadResponseRepository
     'breakdownDetail',
     'chartDetail',
     'adjustment',
+    'artifacts',
   ];
 
   constructor(knexPg: Knex) {
@@ -131,12 +133,17 @@ export class ThreadResponseRepository
           res.adjustment && typeof res.adjustment === 'string'
             ? JSON.parse(res.adjustment)
             : res.adjustment;
+        const artifacts =
+          res.artifacts && typeof res.artifacts === 'string'
+            ? JSON.parse(res.artifacts)
+            : res.artifacts;
         return {
           ...res,
           answerDetail: answerDetail || null,
           breakdownDetail: breakdownDetail || null,
           chartDetail: chartDetail || null,
           adjustment: adjustment || null,
+          artifacts: artifacts || null,
         };
       }) as ThreadResponse[];
   }
@@ -151,6 +158,7 @@ export class ThreadResponseRepository
       breakdownDetail: ThreadResponseBreakdownDetail;
       chartDetail: ThreadResponseChartDetail;
       adjustment: ThreadResponseAdjustment;
+      artifacts: ArtifactPayload[];
     }>,
     queryOptions?: IQueryOptions,
   ) {
@@ -168,6 +176,7 @@ export class ThreadResponseRepository
         ? JSON.stringify(data.chartDetail)
         : undefined,
       adjustment: data.adjustment ? JSON.stringify(data.adjustment) : undefined,
+      artifacts: data.artifacts ? JSON.stringify(data.artifacts) : undefined,
     };
     const executer = queryOptions?.tx ? queryOptions.tx : this.knex;
     const [result] = await executer(this.tableName)
