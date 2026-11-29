@@ -365,6 +365,22 @@ export class AskingTaskTracker implements IAskingTaskTracker {
     task: TrackedTask,
   ): Promise<void> {
     const response = task?.result?.response?.[0];
+    const isAnalyst =
+      task?.result?.type === AskResultType.ANALYST ||
+      (task?.result?.artifacts && task.result.artifacts.length > 0);
+
+    if (isAnalyst) {
+      await this.threadResponseRepository.updateOne(task.threadResponseId, {
+        sql: response?.sql || undefined,
+        artifacts: task.result.artifacts || [],
+        answerDetail: {
+          status: 'FINISHED',
+          content: task.result.analystSummary || '',
+        },
+      });
+      return;
+    }
+
     if (!response) {
       return;
     }

@@ -13,6 +13,10 @@ const resolveAlias = {
 const nextConfig = withLess({
   output: 'standalone',
   staticPageGenerationTimeout: 1000,
+  experimental: {
+    cpus: 1,
+    workerThreads: false,
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },

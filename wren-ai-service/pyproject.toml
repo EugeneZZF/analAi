@@ -44,6 +44,8 @@ pillow = ">=12.3.0"  # CVE: heap out-of-bounds writes, decompression-bomb DoS
 protobuf = ">=5.29.6"
 pyasn1 = ">=0.6.4"  # CVE: unbounded length / quadratic OID decoding DoS
 h2 = ">=4.4.1"  # CVE: duplicate Host header enables request smuggling
+networkx = "^3.4.2"
+langgraph = "^0.2.60"
 
 [tool.poetry.group.dev.dependencies]
 pre-commit = "^3.7.1"

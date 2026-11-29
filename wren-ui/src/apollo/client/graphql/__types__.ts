@@ -95,9 +95,22 @@ export enum ApiType {
   UPDATE_SQL_PAIR = 'UPDATE_SQL_PAIR'
 }
 
+export type ArtifactPayload = {
+  __typename?: 'ArtifactPayload';
+  content: Scalars['String'];
+  exportFilename: Scalars['String'];
+  id: Scalars['String'];
+  metadata?: Maybe<Scalars['JSON']>;
+  structuredData?: Maybe<Scalars['JSON']>;
+  title: Scalars['String'];
+  type: Scalars['String'];
+};
+
 export type AskingTask = {
   __typename?: 'AskingTask';
+  analystSummary?: Maybe<Scalars['String']>;
   appliedSkills?: Maybe<Array<Scalars['String']>>;
+  artifacts?: Maybe<Array<ArtifactPayload>>;
   candidates: Array<ResultCandidate>;
   error?: Maybe<Error>;
   intentReasoning?: Maybe<Scalars['String']>;
@@ -203,6 +216,7 @@ export enum AskingTaskStatus {
 }
 
 export enum AskingTaskType {
+  ANALYST = 'ANALYST',
   GENERAL = 'GENERAL',
   MISLEADING_QUERY = 'MISLEADING_QUERY',
   TEXT_TO_SQL = 'TEXT_TO_SQL'
@@ -1503,6 +1517,7 @@ export type ThreadResponse = {
   adjustment?: Maybe<ThreadResponseAdjustment>;
   adjustmentTask?: Maybe<AdjustmentTask>;
   answerDetail?: Maybe<ThreadResponseAnswerDetail>;
+  artifacts?: Maybe<Array<ArtifactPayload>>;
   askingTask?: Maybe<AskingTask>;
   breakdownDetail?: Maybe<ThreadResponseBreakdownDetail>;
   chartDetail?: Maybe<ThreadResponseChartDetail>;

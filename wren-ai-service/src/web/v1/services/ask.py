@@ -7,6 +7,8 @@ from cachetools import TTLCache
 from langfuse.decorators import observe
 from pydantic import AliasChoices, BaseModel, Field
 
+from src.analyst.router import AnalystRouter
+from src.analyst.schemas import ArtifactPayload
 from src.core.pipeline import BasicPipeline
 from src.utils import trace_metadata
 from src.web.v1.services import BaseRequest, SSEEvent
@@ -15,8 +17,9 @@ logger = logging.getLogger("wren-ai-service")
 
 
 class AskHistory(BaseModel):
-    sql: str
+    sql: Optional[str] = ""
     question: str
+    artifacts: Optional[List[dict]] = Field(default_factory=list)
 
 
 # POST /v1/asks
@@ -25,6 +28,7 @@ class AskRequest(BaseRequest):
     # don't recommend to use id as a field name, but it's used in the older version of API spec
     # so we need to support as a choice, and will remove it in the future
     mdl_hash: Optional[str] = Field(validation_alias=AliasChoices("mdl_hash", "id"))
+    mdl: Optional[str] = None
     histories: Optional[list[AskHistory]] = Field(default_factory=list)
     ignore_sql_generation_reasoning: bool = False
     enable_column_pruning: bool = False
@@ -77,9 +81,11 @@ class _AskResultResponse(BaseModel):
     rephrased_question: Optional[str] = None
     intent_reasoning: Optional[str] = None
     sql_generation_reasoning: Optional[str] = None
-    type: Optional[Literal["GENERAL", "TEXT_TO_SQL"]] = None
+    type: Optional[Literal["GENERAL", "TEXT_TO_SQL", "ANALYST"]] = None
     retrieved_tables: Optional[List[str]] = None
     response: Optional[List[AskResult]] = None
+    artifacts: Optional[List[ArtifactPayload]] = None
+    analyst_summary: Optional[str] = None
     invalid_sql: Optional[str] = None
     error: Optional[AskError] = None
     trace_id: Optional[str] = None
@@ -112,9 +118,11 @@ class AskService:
         maxsize: int = 1_000_000,
         ttl: int = 120,
         skills_service=None,
+        analyst_pipeline=None,
     ):
         self._pipelines = pipelines
         self._skills_service = skills_service
+        self._analyst_pipeline = analyst_pipeline
         self._ask_results: Dict[str, AskResultResponse] = TTLCache(
             maxsize=maxsize, ttl=ttl
         )
@@ -213,6 +221,58 @@ class AskService:
                     is_followup=True if histories else False,
                     applied_skills=applied_skills,
                 )
+
+                # Semantic Intent Routing: detect Business/Systems Analyst or Hybrid requests
+                if self._analyst_pipeline is not None:
+                    history_artifacts = []
+                    for h in histories:
+                        if h.artifacts:
+                            history_artifacts.extend(h.artifacts)
+
+                    analyst_decision = await self._analyst_pipeline.route_intent(
+                        query=user_query,
+                        history_artifacts=history_artifacts,
+                        default_language=ask_request.configurations.language,
+                    )
+                    if AnalystRouter.is_analyst_route(analyst_decision):
+                        if not self._is_stopped(query_id, self._ask_results):
+                            self._ask_results[query_id] = AskResultResponse(
+                                status="generating",
+                                type="ANALYST",
+                                intent_reasoning=analyst_decision.reasoning,
+                                trace_id=trace_id,
+                                is_followup=True if histories else False,
+                                applied_skills=applied_skills,
+                            )
+                            artifacts, summary, sql_metrics = (
+                                await self._analyst_pipeline.run(
+                                    query=user_query,
+                                    decision=analyst_decision,
+                                    project_id=ask_request.project_id,
+                                    mdl_hash=ask_request.mdl_hash,
+                                    mdl_raw=ask_request.mdl,
+                                    history_artifacts=history_artifacts,
+                                )
+                            )
+                            hybrid_sql_results = (
+                                [AskResult(sql=sql_metrics["sql"], type="llm")]
+                                if sql_metrics and sql_metrics.get("sql")
+                                else None
+                            )
+                            if not self._is_stopped(query_id, self._ask_results):
+                                self._ask_results[query_id] = AskResultResponse(
+                                    status="finished",
+                                    type="ANALYST",
+                                    intent_reasoning=analyst_decision.reasoning,
+                                    response=hybrid_sql_results,
+                                    artifacts=artifacts,
+                                    analyst_summary=summary,
+                                    trace_id=trace_id,
+                                    is_followup=True if histories else False,
+                                    applied_skills=applied_skills,
+                                )
+                            results["metadata"]["type"] = "ANALYST"
+                            return results
 
                 historical_question = await self._pipelines["historical_question"].run(
                     query=user_query,

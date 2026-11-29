@@ -3,6 +3,9 @@ from dataclasses import dataclass
 
 import toml
 
+from src.analyst.graph import AnalystPipeline
+from src.analyst.mdl_context import MDLCache
+from src.analyst.sql_tool import WrenTextToSQLTool
 from src.config import Settings
 from src.core.pipeline import PipelineComponent
 from src.core.provider import EmbedderProvider, LLMProvider
@@ -84,6 +87,20 @@ def create_service_container(
         **pipe_components["sql_diagnosis"],
     )
     _skills_service = services.SkillsService()
+    _mdl_cache = MDLCache()
+    _sql_generation_pipeline = generation.SQLGeneration(
+        **pipe_components["sql_generation"],
+    )
+    _analyst_pipeline = AnalystPipeline(
+        llm_provider=pipe_components["intent_classification"].llm_provider,
+        mdl_cache=_mdl_cache,
+        db_schema_retrieval=_db_schema_retrieval_pipeline,
+        sql_tool=WrenTextToSQLTool(
+            db_schema_retrieval=_db_schema_retrieval_pipeline,
+            sql_generation=_sql_generation_pipeline,
+            sql_executor=_sql_executor_pipeline,
+        ),
+    )
 
     return ServiceContainer(
         skills_service=_skills_service,
@@ -113,6 +130,7 @@ def create_service_container(
                     **pipe_components["project_meta_indexing"],
                 ),
             },
+            mdl_cache=_mdl_cache,
             **query_cache,
         ),
         ask_service=services.AskService(
@@ -138,9 +156,7 @@ def create_service_container(
                 ),
                 "sql_pairs_retrieval": _sql_pair_retrieval_pipeline,
                 "instructions_retrieval": _instructions_retrieval_pipeline,
-                "sql_generation": generation.SQLGeneration(
-                    **pipe_components["sql_generation"],
-                ),
+                "sql_generation": _sql_generation_pipeline,
                 "sql_generation_reasoning": generation.SQLGenerationReasoning(
                     **pipe_components["sql_generation_reasoning"],
                 ),
@@ -166,6 +182,7 @@ def create_service_container(
             enable_column_pruning=settings.enable_column_pruning,
             max_sql_correction_retries=settings.max_sql_correction_retries,
             skills_service=_skills_service,
+            analyst_pipeline=_analyst_pipeline,
             **query_cache,
         ),
         ask_feedback_service=services.AskFeedbackService(

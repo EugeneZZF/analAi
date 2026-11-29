@@ -49,8 +49,10 @@ class SemanticsPreparationService:
         pipelines: Dict[str, BasicPipeline],
         maxsize: int = 1_000_000,
         ttl: int = 120,
+        mdl_cache=None,
     ):
         self._pipelines = pipelines
+        self._mdl_cache = mdl_cache
         self._prepare_semantics_statuses: Dict[
             str, SemanticsPreparationStatusResponse
         ] = TTLCache(maxsize=maxsize, ttl=ttl)
@@ -72,6 +74,13 @@ class SemanticsPreparationService:
 
         try:
             logger.info(f"MDL: {prepare_semantics_request.mdl}")
+
+            if self._mdl_cache is not None:
+                self._mdl_cache.put(
+                    prepare_semantics_request.mdl,
+                    project_id=prepare_semantics_request.project_id,
+                    mdl_hash=prepare_semantics_request.mdl_hash,
+                )
 
             input = {
                 "mdl_str": prepare_semantics_request.mdl,
