@@ -13,7 +13,7 @@ def _create_mxfile_skeleton(diagram_id: str, diagram_name: str) -> tuple[ET.Elem
         "mxfile",
         {
             "host": "app.diagrams.net",
-            "agent": "WrenAI-Analyst",
+            "agent": "AnalitikAI-Analyst",
             "version": "24.7.17",
         },
     )

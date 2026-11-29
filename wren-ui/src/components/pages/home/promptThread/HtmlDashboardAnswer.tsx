@@ -138,7 +138,7 @@ export default function HtmlDashboardAnswer(props: HtmlDashboardProps) {
   const fallbackHtml = useMemo(() => {
     if (!rows.length || !columns.length) return '';
     return buildHtmlDashboardDocument({
-      title: question || 'WrenAI HTML Dashboard',
+      title: question || 'Аналитик AI — HTML-дашборд',
       sql,
       columns,
       rows,

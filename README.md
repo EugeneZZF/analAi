@@ -1,160 +1,146 @@
+# Аналитик AI — Единая AI-платформа бизнес-аналитики (GenBI) и системного анализа
 
-<p align="center" id="top">
-  <a href="https://getwren.ai/?utm_source=github&utm_medium=title&utm_campaign=readme">
-    <picture>
-      <source media="(prefers-color-scheme: light)" srcset="./misc/wrenai_logo.png">
-      <img src="./misc/wrenai_logo_white.png" width="300px">
-    </picture>
-    <h1 align="center">Wren AI - Open-Source GenBI Agent</h1>
-  </a>
-</p>
+**Аналитик AI** — это единый интеллектуальный ассистент, объединяющий **Generative BI (Text-to-SQL, графики, HTML-дашборды)** и **AI Business & Systems Analyst (проектные спецификации, OpenAPI и интерактивные диаграммы Draw.io)** в одном интерфейсе чата без ручных переключателей режимов.
 
-<p align="center">
-  <a aria-label="Follow us on X" href="https://x.com/getwrenai">
-    <img alt="" src="https://img.shields.io/badge/-@getwrenai-blue?style=for-the-badge&logo=x&logoColor=white&labelColor=gray&logoWidth=20">
-  </a>
-  <a aria-label="Releases" href="https://github.com/canner/WrenAI/releases">
-    <img alt="" src="https://img.shields.io/github/v/release/canner/WrenAI?logo=github&label=GitHub%20Release&color=blue&style=for-the-badge">
-  </a>
-  <a aria-label="License" href="https://github.com/Canner/WrenAI/blob/main/LICENSE">
-    <img alt="" src="https://img.shields.io/github/license/canner/WrenAI?color=blue&style=for-the-badge">
-  </a>
-  <a aria-label="GitHub Stars" href="https://github.com/Canner/WrenAI/stargazers">
-    <img alt="" src="https://img.shields.io/github/stars/canner/WrenAI?style=for-the-badge&logo=github&color=blue&label=Stars">
-  </a>
-  <a href="https://docs.getwren.ai">
-    <img src="https://img.shields.io/badge/docs-online-brightgreen?style=for-the-badge" alt="Docs">
-  </a>
-  <a aria-label="Join the community on GitHub" href="https://discord.gg/5DvshJqG8Z">
-    <img alt="" src="https://img.shields.io/badge/-JOIN%20THE%20COMMUNITY-blue?style=for-the-badge&logo=discord&logoColor=white&labelColor=grey&logoWidth=20">
-  </a>
-  <a aria-label="Canner" href="https://cannerdata.com/?utm_source=github&utm_medium=badge&utm_campaign=readme">
-    <img src="https://img.shields.io/badge/%F0%9F%A7%A1-Made%20by%20Canner-blue?style=for-the-badge">
-  </a>
-</p>
+Пользователь задаёт любой вопрос на естественном языке (русском или английском), а встроенный **Semantic Intent Router** сам определяет намерение и запускает:
+- **BI-пайплайн (Text-to-SQL)** — для аналитики, метрик, SQL-запросов и дашбордов поверх семантического слоя (`mdl.json`);
+- **Пайплайн системного и бизнес-аналитика (LangGraph)** — для генерации BRD, SRS, User Stories, Use Cases, OpenAPI 3.0 и диаграмм BPMN 2.0 / ERD в формате Draw.io;
+- **Гибридный пайплайн (Text-to-SQL → Документы/Диаграммы)** — сначала получает реальные цифры из базы данных, а затем автоматически встраивает их в BRD/SRS и архитектурные схемы.
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/9263" target="_blank"><img src="https://trendshift.io/api/badge/repositories/9263" alt="Canner%2FWrenAI | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-</p>
+---
 
-> Ask your database anything in plain English. Wren AI generates accurate SQL, charts, and BI insights — backed by a semantic layer that keeps LLM outputs grounded and trustworthy.
+## Ключевые возможности
 
-<p align="center">
-  <img width="1920" height="1080" alt="1" src="https://github.com/user-attachments/assets/bba9d37a-33e3-49ab-b7cb-32fd6dddc8d1" />
-</p>
+### 1. Единый чат и автоматическая маршрутизация (Semantic Intent Router)
+- **Никаких ручных переключателей режимов** — один чат для аналитики данных и проектирования систем.
+- Быстрый классификатор намерений на базе Structured Output LLM анализирует сообщение и контекст треда, выбирая одно или несколько действий (`bi_query`, `generate_brd`, `generate_srs`, `generate_user_stories`, `generate_use_cases`, `generate_bpmn`, `generate_erd`, `generate_api_spec`).
+- **Строгое соответствие языку запроса**: документы, заголовки, описания, подписи в BPMN и ERD генерируются на том же языке, на котором задан вопрос.
+- **Контекстные доработки в треде**: история артефактов (`structured_data`) сохраняется в БД и передаётся при последующих сообщениях — можно писать *«Добавь в эту BPMN-диаграмму шаг проверки антифродом»* или *«Добавь таблицу бонусов в ERD»*, и ассистент обновит существующую схему.
 
-## 😍 Demos
+### 2. Генерация 7 типов проектных артефактов (Inline Artifacts в ленте чата)
 
-https://github.com/user-attachments/assets/f9c1cb34-5a95-4580-8890-ec9644da4160
+| Артефакт | Описание | Возможности в интерфейсе |
+| --- | --- | --- |
+| **BRD** | Business Requirements Document: цели бизнеса, стейкхолдеры, scope, бизнес-требования, KPI, риски | Сворачиваемая Markdown-карточка, копирование, экспорт **`.md`** и **`.docx`** (настоящий OOXML) |
+| **SRS** | Software Requirements Specification: функциональные и нефункциональные требования, требования к данным (`mdl.json`), интеграции | Markdown-карточка с опорой на реальную схему БД и метрики, экспорт **`.md`** и **`.docx`** |
+| **User Stories** | Пользовательские истории (*As a / I want / So that*), приоритеты, Story Points, чек-листы Acceptance Criteria | Markdown-карточка, копирование, экспорт **`.md`** и **`.docx`** |
+| **Use Cases** | Детальные сценарии использования: акторы, предусловия, основной и альтернативные потоки, постусловия, исключения | Markdown-карточка, копирование, экспорт **`.md`** и **`.docx`** |
+| **BPMN 2.0** | Диаграммы бизнес-процессов: пулы (Pools), дорожки (Lanes), события старта/завершения, задачи, шлюзы `X` и `+` | Встроенный интерактивный редактор **Draw.io** (`iframe` + `postMessage`), режим просмотра/редактирования, полноэкранный режим, скачивание **`.drawio`** в 1 клик |
+| **ERD** | Диаграммы «сущность–связь» поверх реального `mdl.json`: колонки, типы, `PK`/`FK`, связи Crow's Foot (`1:1`, `1:N`, `M:N`) | Визуальное разделение существующих таблиц из `mdl.json` (синие) и новых `[NEW]` таблиц (зелёные), встроенный редактор **Draw.io** и скачивание **`.drawio`** |
+| **OpenAPI 3.0** | Спецификация REST API в формате OpenAPI 3.0 YAML | Интерактивная вкладка **Endpoints** (раскрываемый Swagger-аккордеон с Parameters, Request Body, Responses и разыменованием `$ref`), вкладка **OpenAPI YAML**, скачивание **`openapi.yaml`** |
 
-▶️ [Watch the full GenBI walkthrough](https://github.com/user-attachments/assets/90ad1d35-bb1e-490b-9676-b29863ff090b) — end-to-end from question to chart
+### 3. Детерминированный 3-этапный движок диаграмм Draw.io
+LLM **никогда не генерирует сырой XML и координаты вручную** — это исключает наложение блоков и ошибки парсинга:
+1. **LLM → Strict Graph JSON (Pydantic v2):** строгие графовые модели `BPMNGraph` и `ERDGraph`.
+2. **Auto-Layout Engine (`NetworkX`):** детерминированный расчёт координат без геометрических пересечений (с локальной системой координат внутри каждой дорожки `lane` для BPMN и покомпонентной слоистой раскладкой таблиц для ERD).
+3. **Draw.io XML Serializer:** генерация валидного `<mxfile><diagram><mxGraphModel>` со стандартными стилями Draw.io (`shape=swimlane`, `shape=rhombus`, `shape=table`, `shape=tableRow`, `edgeStyle=orthogonalEdgeStyle`, Crow's Foot).
 
-## 💡 Why a Semantic Layer?
+### 4. Система аналитических навыков (Skills)
+В платформу встроена библиотека переиспользуемых аналитических навыков (`SkillsService`), которые автоматически сопоставляются с запросом пользователя или выбираются вручную в чате, обогащая промпты методиками анализа и SQL-паттернами:
+- **`abc-xyz-analysis`** — ABC/XYZ-анализ ассортимента и клиентов;
+- **`anomaly-detection`** — поиск аномалий и выбросов во временных рядах и метриках;
+- **`cohort-retention`** — когортный анализ и расчёт удержания (Retention);
+- **`executive-bi-dashboard`** — управленческие сводки и KPI-дашборды;
+- **`rfm-segmentation`** — RFM-сегментация клиентской базы;
+- **`sales-forecasting`** — прогнозирование продаж и трендов;
+- Поддержка **пользовательских навыков** (создание, импорт, редактирование и удаление через UI и API `/v1/skills`).
 
-Feeding raw DDL to an LLM gets you SQL that looks right but means the wrong thing — "revenue" joins the wrong tables, "active user" uses the wrong filter. Wren AI's semantic layer (MDL) encodes your business definitions once, then every generated query is grounded in that shared understanding. The LLM doesn't guess what your metrics mean; the semantic layer tells it.
+### 5. Generative BI, семантический слой (MDL) и HTML-дашборды
+- **Семантический слой (MDL — Modeling Definition Language):** описывает бизнес-модели, связи, метрики и вычисляемые поля один раз — все SQL-запросы и ERD-диаграммы опираются на единую модель компании.
+- **Text-to-SQL с самокоррекцией:** пошаговое рассуждение (Chain-of-Thought), dry-run валидация SQL и автоматическое исправление ошибок.
+- **Интерактивные HTML-дашборды и графики:** автоматическая генерация интерактивных Bento Dark HTML-дашбордов и графиков Vega-Lite прямо во вкладках ответа.
+- **База знаний (Knowledge):** сохранение проверенных пар «Вопрос ↔ SQL» и пользовательских инструкций для повышения точности генерации.
 
-## 🤖 Features
+---
 
-|                    | What you get | Why it matters |
-|--------------------|--------------|----------------|
-| **Talk to Your Data** | Ask in any language → precise SQL & answers | Slash the SQL learning curve﻿ |
-| **GenBI Insights** | AI-written summaries, charts & reports | Decision-ready context in one click﻿ |
-| **Semantic Layer** | MDL models encode schema, metrics, joins | Keeps LLM outputs accurate & governed﻿ |
-| **Embed via API**  | Generate queries & charts inside your apps ([API Docs](https://wrenai.readme.io/reference/cloud-getting-started)) | Build custom agents, SaaS features, chatbots﻿ ([Streamlit Live Demo](https://huggingface.co/spaces/getWrenAI/wrenai-cloud-api-demo)) |
+## Поддерживаемые источники данных и LLM
 
-🤩 [Learn more about GenBI](https://getwren.ai/genbi?utm_source=github&utm_medium=content&utm_campaign=readme)
+### Источники данных
+- **Облачные DWH:** BigQuery, Snowflake, Redshift, Databricks
+- **Реляционные и аналитические БД:** PostgreSQL, MySQL, Microsoft SQL Server, ClickHouse, Oracle, DuckDB
+- **Query Engines:** Trino, Amazon Athena
 
-## 🔌 Data Sources
+### LLM-провайдеры и эмбеддинги
+Работает через `LiteLLM` с любым провайдером:
+- **Облачные API:** DeepSeek, OpenAI, Anthropic, Google Gemini, Groq, Azure OpenAI, AWS Bedrock, Vertex AI
+- **Локальные модели:** Ollama
+- **Локальные эмбеддинги без внешнего API-ключа:** встроенный `FastEmbed` (`BAAI/bge-small-en-v1.5`) поверх векторного хранилища Qdrant
 
-| Cloud Warehouses | Databases | Query Engines |
-|-----------------|-----------|---------------|
-| BigQuery | PostgreSQL | Trino |
-| Snowflake | MySQL | Athena (Trino) |
-| Redshift | Microsoft SQL Server | DuckDB |
-| Databricks | ClickHouse | |
-| | Oracle | |
+---
 
-Don't see yours? [Vote for it](https://github.com/Canner/WrenAI/discussions/327) — community votes drive our connector roadmap.
+## Архитектура
 
-## 🧠 LLM Models
+```text
+Браузер (Next.js UI, порт 3000)
+   └──► Apollo GraphQL API + Knex (SQLite / PostgreSQL, хранение тредов и JSONB artifacts)
+           └──► AI Service (FastAPI, порт 5555)
+                   ├──► Semantic Intent Router (Structured Output LLM)
+                   ├──► LangGraph Analyst Pipeline (BRD, SRS, Stories, Use Cases, OpenAPI, BPMN/ERD → NetworkX Auto-Layout → Draw.io XML)
+                   ├──► GenBI Pipelines (RAG по Qdrant + Skills + Text-to-SQL + Self-Correction + HTML Dashboards)
+                   └──► Semantic Engine + Ibis Server ──► Ваша БД
+```
 
-Wren AI works with any LLM provider you're already using:
+Подробное описание слоёв и компонентов доступно в [ARCHITECTURE.md](file:///Users/miroslav/Desktop/analAi/ARCHITECTURE.md).
 
-| Cloud APIs | Platform Services | Self-hosted |
-|-----------|-------------------|-------------|
-| OpenAI | Azure OpenAI | Ollama |
-| Anthropic | Google AI Studio (Gemini) | |
-| DeepSeek | Vertex AI (Gemini + Anthropic) | |
-| Groq | AWS Bedrock | |
-| | Databricks | |
+---
 
-> [!TIP]
-> For best results, use a frontier model (GPT-4o, Claude Sonnet, Gemini Pro). Wren AI works with smaller and local models too — accuracy scales with model capability. See [configuration examples](https://github.com/Canner/WrenAI/tree/main/wren-ai-service/docs/config_examples) for setup guides.
+## Быстрый старт (Docker Compose)
 
-## 🚀 Getting Started
+### 1. Подготовка конфигурации
+```bash
+cd docker
+cp .env.example .env
+cp config.example.yaml config.yaml
+```
 
-Three ways to get started — pick what fits:
+В `docker/.env` укажите:
+- `PLATFORM=linux/arm64` (для Apple Silicon) или `PLATFORM=linux/amd64` (для x86_64);
+- ключ вашего LLM-провайдера (например, `DEEPSEEK_API_KEY=...` или `OPENAI_API_KEY=...`).
 
-| Option | Best for | Link |
-|--------|----------|------|
-| **Self-hosted (Docker)** | Full control, local data | [Installation guide](http://docs.getwren.ai/oss/installation?utm_source=github&utm_medium=content&utm_campaign=readme) |
-| **Wren AI Cloud** | Try it without setup | [getwren.ai](https://getwren.ai/?utm_source=github&utm_medium=content&utm_campaign=readme) |
+В `docker/config.yaml` настройте модель LLM (например, `deepseek/deepseek-chat`) и эмбеддер (`fastembed_embedder` с `embedding_model_dim: 384` для работы без OpenAI-ключа).
 
-Compare [OSS vs. Cloud plans](https://docs.getwren.ai/oss/overview/cloud_vs_self_host). Full documentation at [docs.getwren.ai](https://docs.getwren.ai/oss/overview/introduction?utm_source=github&utm_medium=content&utm_campaign=readme).
+### 2. Сборка и запуск стека
+```bash
+cd docker
+docker compose up -d --build
+```
 
-<p align="center">
-  <img width="1920" height="1080" alt="2" src="https://github.com/user-attachments/assets/6555f539-9ef2-485d-9135-0071741fda96" />
-</p>
+После запуска откройте в браузере:
+- **Веб-интерфейс Аналитик AI:** `http://localhost:3000`
+- **API-документация AI Service:** `http://localhost:5555/docs` (`GET /health` → `{"status":"ok"}`)
 
-## 🏗️ Architecture
+---
 
-<p align="center">
-  <img width="1011" height="682" alt="wrenai-architecture" src="https://github.com/user-attachments/assets/e99b999f-9912-4fa7-921a-9c86b6b83354" />
-</p>
+## Примеры запросов для проверки в чате
 
-User questions flow from the Next.js UI → Apollo GraphQL → AI Service (RAG + LLM) → Wren Engine (semantic query execution) → your database. The semantic layer (MDL) sits at the center, making sure the LLM's SQL reflects your actual business definitions.
+1. **BI-аналитика (Text-to-SQL):**
+   > «Какая общая сумма платежей по категориям товаров?»
+2. **BRD:**
+   > «Составь BRD для запуска программы лояльности с кэшбэком для постоянных покупателей.»
+3. **SRS (с опорой на `mdl.json`):**
+   > «Напиши SRS для модуля автоматического расчёта стоимости и сроков доставки с учётом наших текущих таблиц заказов и геолокации.»
+4. **User Stories:**
+   > «Сформируй набор User Stories с критериями приёмки и Story Points для личного кабинета продавца.»
+5. **Use Cases:**
+   > «Опиши детальные Use Cases для процесса отмены заказа и возврата платежа.»
+6. **BPMN 2.0 (Draw.io):**
+   > «Спроектируй процесс возврата товара и нарисуй BPMN-диаграмму с дорожками для Клиента, Поддержки и Склада.»
+7. **Контекстная доработка диаграммы в том же треде:**
+   > «Добавь в эту BPMN-диаграмму шаг проверки антифродом перед возвратом средств.»
+8. **ERD (Draw.io поверх `mdl.json`):**
+   > «Построй ERD-диаграмму базы данных для подсистемы бонусных баллов, связав новые таблицы с существующими таблицами клиентов и заказов.»
+9. **OpenAPI 3.0:**
+   > «Сгенерируй OpenAPI спецификацию REST API для сервиса управления отзывами и рейтингами заказов.»
+10. **Гибридный запрос (Text-to-SQL + SRS):**
+    > «Посмотри, сколько у нас сейчас всего клиентов и заказов в базе, и на основе этих объёмов составь SRS для сервиса уведомлений.»
 
-👉 [Deep dive into the design](https://getwren.ai/post/how-we-design-our-semantic-engine-for-llms-the-backbone-of-the-semantic-layer-for-llm-architecture?utm_source=github&utm_medium=content&utm_campaign=readme)
+---
 
-## 🧑‍💻 For Developers
+## Тестирование
 
-WrenAI is a full-stack AI system with interesting problems at every layer — semantic modeling, RAG retrieval, LLM-driven SQL generation, and query execution across heterogeneous data sources. Here's what the stack actually looks like under the hood:
+Unit-тесты движка Draw.io (проверка валидности XML, отсутствия геометрических пересечений bounding-box, локальных координат в дорожках и ссылочной целостности рёбер) и LangGraph-пайплайна системного аналитика:
 
-| Layer | What it does |
-|-------|-------------|
-| **wren-ui** | Next.js + Apollo GraphQL — semantic modeling UI and the BFF that wires everything together |
-| **wren-ai-service** | Python/FastAPI pipeline — intent classification, vector retrieval from Qdrant, LLM prompting, and SQL correction loops |
-| **[wren-engine](https://github.com/Canner/wren-engine)** | Rust + Apache DataFusion — the query execution core that resolves MDL semantics (metrics, joins, access controls) before SQL reaches the database |
-
-**[wren-engine](https://github.com/Canner/wren-engine)** is a separate open-source project and the part of the stack closest to the metal. It's where MDL definitions get translated into actual query plans across 15+ data sources. If you work with Rust, DataFusion, or database connectors, it's worth a look — the codebase is approachable and there are real unsolved problems around query planning, semantic resolution, and MCP (Model Context Protocol) agent integration.
-
-Some areas where contributions tend to have the most impact across both repos:
-
-- **Data source connectors** — wren-engine supports 15+ sources; new connectors are always useful
-- **MCP integration** — wren-engine exposes an MCP server; agent-native workflows are still early and evolving
-- **SQL generation quality** — prompt engineering, correction loop heuristics, and eval harnesses in wren-ai-service
-- **Semantic layer tooling** — MDL schema inference, validation, and developer ergonomics in wren-ui
-
-## 🛠️ Contribution
-
-1.	Read [Contribution Guidelines](https://github.com/Canner/WrenAI/blob/main/CONTRIBUTING.md) for setup & PR guidelines.
-2.	Open an issue for bugs, feature requests, or discussion.
-3.	If Wren AI is useful to you, a ⭐ goes a long way — it helps more people find the project.
-
-## ⭐️ Community
-
-- Join 1.7k+ developers in our [Discord](https://discord.gg/5DvshJqG8Z) for real-time help and roadmap previews.
-- Visit [GitHub Issues](https://github.com/Canner/WrenAI/issues) for bugs and feature requests.
-- Explore our [public roadmap](https://wrenai.notion.site/) to see what's coming next.
-- [Subscribe to our blog](https://www.getwren.ai/blog/?utm_source=github&utm_medium=content&utm_campaign=readme) · [Follow us on LinkedIn](https://www.linkedin.com/company/wrenai)
-
-We follow a [Code of Conduct](./CODE_OF_CONDUCT.md) to keep the community welcoming for everyone.
-
-## 🎉 Our Contributors
-<a href="https://github.com/canner/wrenAI/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=Canner/WrenAI" />
-</a>
-
-<p align="right">
-  <a href="#top">⬆️ Back to Top</a>
-</p>
+```bash
+cd wren-ai-service
+PYTHONPATH=. .venv/bin/pytest -v tests/pytest/test_analyst_drawio.py tests/pytest/test_analyst_pipeline.py
+```

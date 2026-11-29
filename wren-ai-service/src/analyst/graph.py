@@ -201,7 +201,7 @@ class AnalystPipeline:
         lines: list[str] = []
 
         if sql_metrics and sql_metrics.get("summary_text"):
-            header = "### Данные из базы (Wren Text-to-SQL)" if is_ru else "### Database Metrics (Wren Text-to-SQL)"
+            header = "### Данные из базы (Аналитик AI Text-to-SQL)" if is_ru else "### Database Metrics (Аналитик AI Text-to-SQL)"
             lines.extend([header, sql_metrics["summary_text"], ""])
 
         if artifacts:
