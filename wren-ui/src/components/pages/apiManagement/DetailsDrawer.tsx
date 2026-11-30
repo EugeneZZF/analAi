@@ -40,7 +40,7 @@ export default function DetailsDrawer(props: Props) {
     <Drawer
       visible={visible}
       className="gray-8"
-      title="API details"
+      title="Детали API-запроса"
       width={760}
       closable
       destroyOnClose
@@ -50,7 +50,7 @@ export default function DetailsDrawer(props: Props) {
       <Row className="mb-6">
         <Col span={12}>
           <Typography.Text className="d-block gray-7 mb-2">
-            API type
+            Тип API
           </Typography.Text>
           <div>
             <Tag className="gray-8">{apiType?.toLowerCase()}</Tag>
@@ -58,7 +58,7 @@ export default function DetailsDrawer(props: Props) {
         </Col>
         <Col span={12}>
           <Typography.Text className="d-block gray-7 mb-2">
-            Thread ID
+            ID треда
           </Typography.Text>
           <div>{threadId || '-'}</div>
         </Col>
@@ -66,21 +66,21 @@ export default function DetailsDrawer(props: Props) {
       <Row className="mb-6">
         <Col span={12}>
           <Typography.Text className="d-block gray-7 mb-2">
-            Created at
+            Время создания
           </Typography.Text>
           <div>{getAbsoluteTime(createdAt)}</div>
         </Col>
         <Col span={12}>
           <Typography.Text className="d-block gray-7 mb-2">
-            Duration
+            Длительность
           </Typography.Text>
-          <div>{durationMs} ms</div>
+          <div>{durationMs} мс</div>
         </Col>
       </Row>
       <Row className="mb-6">
         <Col span={12}>
           <Typography.Text className="d-block gray-7 mb-2">
-            Status code
+            Код статуса
           </Typography.Text>
           <div>{getStatusTag(statusCode)}</div>
         </Col>
@@ -88,7 +88,7 @@ export default function DetailsDrawer(props: Props) {
 
       <div className="mb-6">
         <Typography.Text className="d-block gray-7 mb-2">
-          Headers
+          Заголовки (Headers)
         </Typography.Text>
         <JsonCodeBlock
           code={headers}
@@ -100,7 +100,7 @@ export default function DetailsDrawer(props: Props) {
 
       <div className="mb-6">
         <Typography.Text className="d-block gray-7 mb-2">
-          Request payload
+          Тело запроса (Request payload)
         </Typography.Text>
         <JsonCodeBlock
           code={requestPayload}
@@ -112,7 +112,7 @@ export default function DetailsDrawer(props: Props) {
 
       <div className="mb-6">
         <Typography.Text className="d-block gray-7 mb-2">
-          Response payload
+          Тело ответа (Response payload)
         </Typography.Text>
         <JsonCodeBlock
           code={responsePayload}

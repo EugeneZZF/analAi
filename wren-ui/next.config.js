@@ -16,6 +16,15 @@ const nextConfig = withLess({
   experimental: {
     cpus: 1,
     workerThreads: false,
+    outputFileTracingExcludes: {
+      '*': [
+        'node_modules/ace-builds/**',
+        'node_modules/vega/**',
+        'node_modules/vega-lite/**',
+        'node_modules/vega-embed/**',
+        'node_modules/reactflow/**',
+      ],
+    },
   },
   eslint: {
     ignoreDuringBuilds: true,

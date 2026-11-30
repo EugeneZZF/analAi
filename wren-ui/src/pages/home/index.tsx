@@ -28,7 +28,7 @@ const Wrapper = ({ children }) => {
     >
       <Logo size={48} color="var(--gray-8)" />
       <div className="text-md text-medium gray-8 mt-3">
-        Know more about your data
+        Узнайте больше о ваших данных
       </div>
       {children}
     </div>
@@ -73,7 +73,7 @@ function RecommendedQuestionsInstruction(props) {
       <Button className="mt-6" {...buttonProps} />
       {generating && (
         <Text className="mt-3 text-sm gray-6">
-          Thinking of good questions for you... (about 1 minute)
+          Подбираем полезные вопросы для вас... (около 1 минуты)
         </Text>
       )}
       {!generating && showRetry && (

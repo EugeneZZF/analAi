@@ -93,8 +93,9 @@ export default function ModelTree(props: Props) {
   };
 
   const getModelGroupNode = createTreeGroupNode({
-    groupName: 'Models',
+    groupName: 'Модели',
     groupKey: 'models',
+    emptyText: 'Нет моделей',
     actions: [
       {
         key: 'trigger-schema-detection',
@@ -104,7 +105,7 @@ export default function ModelTree(props: Props) {
             spin={isDetecting}
             title={
               schemaChangeData?.schemaChange.lastSchemaChangeTime
-                ? `Last refresh ${getRelativeTime(schemaChangeData?.schemaChange.lastSchemaChangeTime)}`
+                ? `Последнее обновление: ${getRelativeTime(schemaChangeData?.schemaChange.lastSchemaChangeTime)}`
                 : ''
             }
             onClick={() => triggerDataSourceDetection()}
@@ -121,7 +122,7 @@ export default function ModelTree(props: Props) {
             size="small"
             onClick={() => onOpenModelDrawer()}
           >
-            New
+            Создать
           </GroupActionButton>
         ),
       },

@@ -45,7 +45,7 @@ export default function APIManagement() {
       label: (
         <Link
           className="gray-8 d-inline-flex align-center"
-          href="https://wrenai.readme.io/reference/sql-generation"
+          href="http://localhost:5555/docs"
           target="_blank"
           rel="noopener noreferrer"
         >

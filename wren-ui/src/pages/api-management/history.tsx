@@ -40,7 +40,7 @@ export default function APIHistory() {
 
   const columns: TableColumnsType<ApiHistoryResponse> = [
     {
-      title: 'Timestamp',
+      title: 'Время',
       dataIndex: 'createdAt',
       key: 'createdAt',
       width: 180,
@@ -49,7 +49,7 @@ export default function APIHistory() {
       ),
     },
     {
-      title: 'API type',
+      title: 'Тип API',
       dataIndex: 'apiType',
       key: 'apiType',
       width: 180,
@@ -64,7 +64,7 @@ export default function APIHistory() {
       filterMultiple: false,
     },
     {
-      title: 'Status',
+      title: 'Статус',
       dataIndex: 'statusCode',
       key: 'statusCode',
       width: 100,
@@ -83,15 +83,15 @@ export default function APIHistory() {
         );
       },
       filters: [
-        { text: 'Successful (code: 2xx)', value: 200 },
-        { text: 'Client error (code: 4xx)', value: 400 },
-        { text: 'Server error (code: 5xx)', value: 500 },
+        { text: 'Успешно (код: 2xx)', value: 200 },
+        { text: 'Ошибка клиента (код: 4xx)', value: 400 },
+        { text: 'Ошибка сервера (код: 5xx)', value: 500 },
       ],
       filteredValue: filters['statusCode'],
       filterMultiple: false,
     },
     {
-      title: 'Question / SQL',
+      title: 'Запрос / SQL',
       dataIndex: 'requestPayload',
       key: 'requestPayload',
       render: (payload: Record<string, any>, record: ApiHistoryResponse) => {
@@ -110,7 +110,7 @@ export default function APIHistory() {
       },
     },
     {
-      title: 'Thread ID',
+      title: 'ID треда',
       dataIndex: 'threadId',
       key: 'threadId',
       width: 200,
@@ -128,23 +128,23 @@ export default function APIHistory() {
       },
       ...getColumnSearchProps({
         dataIndex: 'threadId',
-        placeholder: 'thread ID',
+        placeholder: 'ID треда',
         filteredValue: filters['threadId'],
       }),
     },
     {
-      title: 'Duration (ms)',
+      title: 'Длительность (мс)',
       dataIndex: 'durationMs',
       key: 'durationMs',
-      width: 124,
+      width: 150,
       render: (durationMs: number) => (
         <div className="gray-7 text-right">{durationMs || '-'}</div>
       ),
     },
     {
-      title: 'Actions',
+      title: 'Действия',
       key: 'actions',
-      width: 110,
+      width: 120,
       align: 'center',
       fixed: 'right',
       render: (record) => (
@@ -154,7 +154,7 @@ export default function APIHistory() {
           size="small"
           onClick={() => detailsDrawer.openDrawer(record)}
         >
-          <EyeOutlined /> Details
+          <EyeOutlined /> Детали
         </Button>
       ),
     },
@@ -166,28 +166,21 @@ export default function APIHistory() {
         title={
           <>
             <ApiOutlined className="mr-2 gray-8" />
-            API history
+            История API
           </>
         }
         description={
           <>
             <div>
-              Here you can view the full history of API calls, including request
-              inputs, responses, and execution details.{' '}
-              <Link
-                className="gray-8 underline mr-2"
-                href="https://docs.getwren.ai/oss/guide/api-access/history"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Learn more.
-              </Link>
+              Здесь отображается полная история вызовов API, включая входные
+              параметры запросов, ответы и детали выполнения.
             </div>
           </>
         }
       >
         <Table
           className="ant-table-has-header"
+          locale={{ emptyText: 'Нет данных' }}
           dataSource={data?.apiHistory.items || []}
           loading={loading}
           columns={columns}

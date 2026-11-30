@@ -24,18 +24,18 @@ export default function ViewTree(props: Props) {
 
   const onAddView = () => {
     Modal.info({
-      title: 'How to create a View?',
+      title: 'Как создать представление?',
       content: (
         <div>
-          Pose your questions at{' '}
+          Задайте вопрос в{' '}
           <Link
             href={Path.Home}
             data-ph-capture="true"
             data-ph-capture-attribute-name="cta_add_view_navigate_to_home"
           >
-            homepage
+            чате
           </Link>
-          , and get some helpful answers to save as views.
+          , и сохраните полученный SQL-ответ как представление (View).
         </div>
       ),
       okButtonProps: {
@@ -46,8 +46,9 @@ export default function ViewTree(props: Props) {
   };
 
   const getViewGroupNode = createTreeGroupNode({
-    groupName: 'Views',
+    groupName: 'Представления',
     groupKey: 'views',
+    emptyText: 'Нет представлений',
     actions: [
       {
         key: 'add-view-info',
@@ -59,7 +60,7 @@ export default function ViewTree(props: Props) {
             data-ph-capture="true"
             data-ph-capture-attribute-name="cta_add_view"
           >
-            New
+            Создать
           </GroupActionButton>
         ),
       },

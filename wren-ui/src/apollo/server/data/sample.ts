@@ -1136,18 +1136,18 @@ export const sampleDatasets: Record<string, SampleDataset> = {
     questions: [
       {
         question:
-          'Which are the top 3 cities with the highest number of orders?',
-        label: 'Ranking',
+          'Какие топ-3 города имеют наибольшее количество заказов?',
+        label: 'Рейтинг',
       },
       {
         question:
-          'What is the average score of reviews submitted for orders placed by customers in each city?',
-        label: 'Aggregation',
+          'Какая средняя оценка отзывов по заказам клиентов в каждом городе?',
+        label: 'Агрегация',
       },
       {
         question:
-          'What is the total value of payments made by customers from each state?',
-        label: 'Aggregation',
+          'Какова общая сумма платежей клиентов по каждому штату?',
+        label: 'Агрегация',
       },
     ],
     relations: [

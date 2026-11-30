@@ -30,8 +30,8 @@ const RobotIcon = styled(RobotSVG)`
 
 const defaultConfigs: DriverConfig = {
   progressText: '{{current}} / {{total}}',
-  nextBtnText: 'Next',
-  prevBtnText: 'Previous',
+  nextBtnText: 'Далее',
+  prevBtnText: 'Назад',
   showButtons: ['next'],
   allowClose: false,
 };
@@ -92,35 +92,21 @@ const playDataModelingGuide = (
                 alt="data-modeling-guide"
               />
             </div>
-            Data modeling guide
+            Руководство по моделированию данных
           </div>,
         ),
         description: renderToString(
           <>
-            Data modeling adds a logical layer over your original data schema,
-            organizing relationships, semantics, and calculations. This helps AI
-            align with business logic, retrieve precise data, and generate
-            meaningful insights.{' '}
-            <a
-              href="https://docs.getwren.ai/oss/guide/modeling/overview"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              More details
-            </a>
+            Семантическое моделирование добавляет логический слой поверх исходной
+            схемы данных: связи, бизнес-термины и вычисляемые метрики. Это помогает
+            Аналитик AI точно понимать бизнес-логику, формировать корректный SQL и
+            строить ERD-диаграммы.
             <br />
             <br />
             {isSampleDataset ? (
               <>
-                We use {sampleDatasetInfo.label} Dataset to present the guide.
-                To know more, please visit{' '}
-                <a
-                  href={sampleDatasetInfo.guide}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  about the {sampleDatasetInfo.label} Dataset.
-                </a>
+                Для демонстрации используется учебный датасет{' '}
+                <b>{sampleDatasetInfo.label}</b>.
               </>
             ) : null}
           </>,
@@ -143,11 +129,11 @@ const playDataModelingGuide = (
             <div className="mb-1">
               <ModelIcon style={{ fontSize: 24 }} />
             </div>
-            Create a model
+            Создание модели
           </>,
         ),
         description: renderToString(
-          <>Click the add icon to start create your first model.</>,
+          <>Нажмите на иконку «+», чтобы создать вашу первую модель данных.</>,
         ),
       },
     },
@@ -163,11 +149,11 @@ const playDataModelingGuide = (
                 alt="edit-model"
               />
             </div>
-            Edit a model
+            Редактирование модели
           </>,
         ),
         description: renderToString(
-          <>Click the more icon to update the columns of model or delete it.</>,
+          <>Нажмите на меню модели, чтобы изменить её колонки или удалить её.</>,
         ),
       },
     },
@@ -183,13 +169,13 @@ const playDataModelingGuide = (
                 alt="edit-metadata"
               />
             </div>
-            Edit metadata
+            Редактирование метаданных
           </>,
         ),
         description: renderToString(
           <>
-            You could edit alias (alternative name) and descriptions of models
-            and columns.
+            Вы можете задавать псевдонимы и описания для моделей и колонок, чтобы
+            Аналитик AI лучше понимал предметную область.
           </>,
         ),
         onPopoverRender: (popoverDom: DriverPopoverDOM) => {
@@ -209,11 +195,11 @@ const playDataModelingGuide = (
                 alt="deploy-modeling"
               />
             </div>
-            Deploy modeling
+            Публикация модели
           </>,
         ),
         description: renderToString(
-          <>After editing the models, remember to deploy the changes.</>,
+          <>После редактирования моделей не забудьте опубликовать изменения (Deploy).</>,
         ),
       },
     },
@@ -228,19 +214,19 @@ const playDataModelingGuide = (
                 alt="ask-question"
               />
             </div>
-            Ask questions
+            Задавайте вопросы
           </>,
         ),
         description: renderToString(
           <>
-            When you finish editing your models, you can visit “Home” and start
-            asking questions.
+            Когда модели готовы, перейдите в чат и задавайте любые вопросы по
+            данным или системному анализу.
           </>,
         ),
         onPopoverRender: (popoverDom: DriverPopoverDOM) => {
           resetPopoverStyle(popoverDom, 720);
         },
-        doneBtnText: 'Go to Home',
+        doneBtnText: 'Перейти в чат',
         onNextClick: () => {
           router.push(Path.Home);
           $driver.destroy();
@@ -265,7 +251,7 @@ const LanguageSwitcher = (props: { defaultValue: ProjectLanguage }) => {
 
   return (
     <>
-      <label className="d-block mb-2">Project language</label>
+      <label className="d-block mb-2">Язык проекта</label>
       <Select
         showSearch
         style={{ width: '100%' }}
@@ -300,17 +286,17 @@ const playSwitchProjectLanguageGuide = (
             <div className="mb-1">
               <TranslateIcon style={{ fontSize: 24 }} />
             </div>
-            Switch the language
+            Выбрать язык ответов
           </>,
         ),
         description: renderToString(
           <>
-            Choose your preferred language. Once set up, AI will respond in your
-            chosen language.
+            Выберите предпочитаемый язык. После сохранения Аналитик AI будет
+            отвечать на выбранном языке.
             <div className="my-3">
               <div id="projectLanguageContainer" />
             </div>
-            You can go to project settings to change it if you change your mind.
+            Вы всегда можете изменить язык позже в настройках проекта.
           </>,
         ),
         onPopoverRender: (popoverDom: DriverPopoverDOM) => {
@@ -324,7 +310,7 @@ const playSwitchProjectLanguageGuide = (
           }
         },
         showButtons: ['next', 'close'],
-        nextBtnText: 'Submit',
+        nextBtnText: 'Сохранить',
         onCloseClick: () => {
           $driver.destroy();
           window.sessionStorage.setItem('skipSwitchProjectLanguageGuide', '1');
@@ -392,15 +378,14 @@ const playKnowledgeGuide = (
                 alt="question-sql-pairs-guide"
               />
             </div>
-            Build knowledge base: Question-SQL pairs
+            База знаний: пары «Вопрос–SQL»
           </div>,
         ),
         description: renderToString(
           <>
-            Create and manage <b>Question-SQL pairs</b> to refine Аналитик AI’s SQL
-            generation. You can manually add pairs here or go to Home, ask a
-            question, and save the correct answer to Knowledge. The more you
-            save, the smarter Аналитик AI becomes!
+            Создавайте и управляйте <b>парами «Вопрос–SQL»</b>, чтобы повышать
+            точность генерации SQL в Аналитик AI. Вы можете добавлять их вручную
+            здесь или сохранять проверенные ответы прямо из чата.
           </>,
         ),
         onPopoverRender: (popoverDom: DriverPopoverDOM) => {
@@ -420,21 +405,20 @@ const playKnowledgeGuide = (
                 alt="instructions-guide"
               />
             </div>
-            Build knowledge base: Instructions
+            База знаний: инструкции
           </div>,
         ),
         description: renderToString(
           <>
-            In addition to Question-SQL pairs, you can create instructions to
-            define <b>business rules</b> and <b>query logic</b>. These rules
-            guide Аналитик AI in applying consistent filters, constraints, and best
-            practices to SQL queries.
+            Помимо пар «Вопрос–SQL», вы можете задавать инструкции с{' '}
+            <b>бизнес-правилами</b> и <b>логикой запросов</b>. Аналитик AI будет
+            учитывать эти правила, фильтры и ограничения при генерации SQL.
           </>,
         ),
         onPopoverRender: (popoverDom: DriverPopoverDOM) => {
           resetPopoverStyle(popoverDom, 520);
         },
-        doneBtnText: 'Got it',
+        doneBtnText: 'Понятно',
         onNextClick: () => {
           $driver.destroy();
           dispatcher?.onDone && dispatcher.onDone();
@@ -477,20 +461,20 @@ const playSaveToKnowledgeGuide = async (
             <div className="mb-1">
               <RobotIcon />
             </div>
-            Save to knowledge
+            Сохранить в базу знаний
           </>,
         ),
         description: renderToString(
           <>
-            If the AI-generated answer is correct, save it as a{' '}
-            <b>Question-SQL pair</b> to improve AI learning. If it's incorrect,
-            refine it with follow-ups before saving to ensure accuracy.
+            Если ответ сформирован корректно, сохраните его как{' '}
+            <b>пару «Вопрос–SQL»</b>, чтобы Аналитик AI точнее отвечал на похожие
+            вопросы в будущем.
           </>,
         ),
         onPopoverRender: (popoverDom: DriverPopoverDOM) => {
           resetPopoverStyle(popoverDom, 360);
         },
-        doneBtnText: 'Got it',
+        doneBtnText: 'Понятно',
         onNextClick: () => {
           $driver.destroy();
           dispatcher?.onDone && dispatcher.onDone();

@@ -84,6 +84,14 @@ services:
     networks:
       - wren
 
+  drawio:
+    image: jgraph/drawio:latest
+    restart: on-failure
+    ports:
+      - "8082:8080"
+    networks:
+      - wren
+
   wren-ui:
     build: ../wren-ui
     image: wren-ui:local

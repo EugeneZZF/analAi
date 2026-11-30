@@ -86,6 +86,7 @@ export const getColumnNode = (
 interface GroupSet {
   groupName: string;
   groupKey: string;
+  emptyText?: string;
   quotaUsage?: number;
   appendSlot?: React.ReactNode;
   children?: DataNode[];
@@ -97,6 +98,7 @@ export const createTreeGroupNode =
     const {
       groupName = '',
       groupKey = '',
+      emptyText,
       quotaUsage,
       actions,
       children = [],
@@ -105,7 +107,7 @@ export const createTreeGroupNode =
 
     const emptyChildren = [
       {
-        title: `No ${lowerCase(groupName)}`,
+        title: emptyText || `Нет элементов (${lowerCase(groupName)})`,
         key: `${groupKey}-empty`,
         selectable: false,
         className: 'adm-treeNode adm-treeNode--empty adm-treeNode--selectNode',

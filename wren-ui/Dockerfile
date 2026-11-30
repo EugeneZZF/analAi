@@ -37,7 +37,7 @@ COPY .prettierrc ./
 COPY next.config.js ./
 COPY tsconfig.json ./
 
-RUN find src -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.jsx" \) -exec sed -i 's/\r$//' {} + && NODE_OPTIONS="--max-old-space-size=1536" yarn build
+RUN find src -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.jsx" \) -exec sed -i 's/\r$//' {} + && NODE_OPTIONS="--max-old-space-size=3072" yarn build
 
 # Production image, copy all the files and run next
 FROM base AS runner

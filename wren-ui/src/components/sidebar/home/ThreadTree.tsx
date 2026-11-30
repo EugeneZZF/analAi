@@ -58,8 +58,9 @@ export default function ThreadTree(props: Props) {
   } = props;
 
   const getThreadGroupNode = createTreeGroupNode({
-    groupName: 'Threads',
+    groupName: 'Чаты',
     groupKey: 'threads',
+    emptyText: 'Нет чатов',
     actions: [
       {
         key: 'new-thread',
@@ -69,7 +70,7 @@ export default function ThreadTree(props: Props) {
             icon={<PlusOutlined />}
             onClick={() => router.push(Path.Home)}
           >
-            New
+            Новый
           </GroupActionButton>
         ),
       },

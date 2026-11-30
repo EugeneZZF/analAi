@@ -127,7 +127,7 @@ const getData = (
   const modeling = [
     {
       id: LEARNING.DATA_MODELING_GUIDE,
-      title: 'Data modeling guide',
+      title: 'Руководство по моделированию',
       onClick: () =>
         $guide?.current?.play(
           LEARNING.DATA_MODELING_GUIDE,
@@ -136,26 +136,22 @@ const getData = (
     },
     {
       id: LEARNING.CREATING_MODEL,
-      title: 'Creating a model',
-      href: 'https://docs.getwren.ai/oss/guide/modeling/models',
+      title: 'Создание модели',
       onClick: () => saveRecord(LEARNING.CREATING_MODEL),
     },
     {
       id: LEARNING.CREATING_VIEW,
-      title: 'Creating a view',
-      href: 'https://docs.getwren.ai/oss/guide/modeling/views',
+      title: 'Создание представления',
       onClick: () => saveRecord(LEARNING.CREATING_VIEW),
     },
     {
       id: LEARNING.WORKING_RELATIONSHIP,
-      title: 'Working on relationship',
-      href: 'https://docs.getwren.ai/oss/guide/modeling/relationships',
+      title: 'Настройка связей',
       onClick: () => saveRecord(LEARNING.WORKING_RELATIONSHIP),
     },
     {
       id: LEARNING.CONNECT_OTHER_DATA_SOURCES,
-      title: 'Connect to other data sources',
-      href: 'https://docs.getwren.ai/oss/guide/connect/overview',
+      title: 'Подключение источников данных',
       onClick: () => saveRecord(LEARNING.CONNECT_OTHER_DATA_SOURCES),
     },
   ] as LearningConfig[];
@@ -163,7 +159,7 @@ const getData = (
   const home = [
     {
       id: LEARNING.SWITCH_PROJECT_LANGUAGE,
-      title: 'Switch the language',
+      title: 'Выбрать язык ответов',
       onClick: () =>
         $guide?.current?.play(
           LEARNING.SWITCH_PROJECT_LANGUAGE,
@@ -172,8 +168,7 @@ const getData = (
     },
     {
       id: LEARNING.VIEW_FULL_SQL,
-      title: 'View full SQL',
-      href: 'https://docs.getwren.ai/oss/guide/home/answer#view-sqlview-full-sql',
+      title: 'Просмотр полного SQL',
       onClick: () => saveRecord(LEARNING.VIEW_FULL_SQL),
     },
   ];
@@ -337,7 +332,7 @@ export default function SidebarSection(_props: Props) {
           >
             <div className="flex-grow-1">
               <ReadOutlined className="mr-1" />
-              Learning
+              Обучение
             </div>
             <RightOutlined
               className="text-sm"
@@ -349,7 +344,7 @@ export default function SidebarSection(_props: Props) {
             <div className="px-4 py-2 d-flex align-center">
               <Progress total={total} current={current} />
               <span className="text-xs gray-6 text-nowrap pl-2">
-                {current}/{total} Finished
+                {current}/{total} пройдено
               </span>
             </div>
           </CollapseBlock>
