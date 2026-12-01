@@ -56,6 +56,16 @@ const nextConfig = withLess({
       },
     ];
   },
+  async rewrites() {
+    const drawioEndpoint =
+      process.env.DRAWIO_ENDPOINT || 'http://drawio:8080';
+    return [
+      {
+        source: '/drawio/:path*',
+        destination: `${drawioEndpoint}/:path*`,
+      },
+    ];
+  },
 });
 
 module.exports = withBundleAnalyzer(nextConfig);

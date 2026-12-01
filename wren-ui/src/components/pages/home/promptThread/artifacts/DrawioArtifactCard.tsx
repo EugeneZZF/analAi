@@ -118,17 +118,15 @@ export default function DrawioArtifactCard({ artifact }: Props) {
   const badgeColor = isBpmn ? 'geekblue' : 'green';
   const badgeLabel = isBpmn ? 'BPMN 2.0' : 'ERD';
 
-  const drawioBaseUrl =
-    process.env.NEXT_PUBLIC_DRAWIO_URL ||
-    (typeof window !== 'undefined'
-      ? `${window.location.protocol}//${window.location.hostname}:8082`
-      : 'http://localhost:8082');
+  const drawioEntryUrl = process.env.NEXT_PUBLIC_DRAWIO_URL
+    ? `${process.env.NEXT_PUBLIC_DRAWIO_URL.replace(/\/$/, '')}/index.html`
+    : '/drawio/index.html';
 
   const embedUrl = isEditing
-    ? `${drawioBaseUrl}/?embed=1&proto=json&spin=1&ui=min&libraries=1&noExitBtn=1&offline=1`
-    : `${drawioBaseUrl}/?embed=1&proto=json&spin=1&chrome=0&nav=1&noExitBtn=1&offline=1`;
+    ? `${drawioEntryUrl}?embed=1&proto=json&spin=1&ui=min&libraries=1&noExitBtn=1&offline=1`
+    : `${drawioEntryUrl}?embed=1&proto=json&spin=1&chrome=0&nav=1&noExitBtn=1&offline=1`;
 
-  const fullscreenUrl = `${drawioBaseUrl}/?embed=1&proto=json&spin=1&ui=min&libraries=1&offline=1`;
+  const fullscreenUrl = `${drawioEntryUrl}?embed=1&proto=json&spin=1&ui=min&libraries=1&offline=1`;
 
   const handleDownload = () => {
     const filename = artifact.exportFilename || `${artifact.type}.drawio`;
