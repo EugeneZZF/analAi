@@ -4,12 +4,13 @@ volumes:
   data:
 
 networks:
-  wren:
+  analitik:
     driver: bridge
 
 services:
   bootstrap:
-    image: ghcr.io/canner/wren-bootstrap:${WREN_BOOTSTRAP_VERSION}
+    build: ./bootstrap
+    image: analitik-bootstrap:local
     restart: on-failure
     platform: ${PLATFORM}
     environment:
@@ -18,48 +19,46 @@ services:
       - data:/app/data
     command: /bin/sh /app/init.sh
 
-  wren-engine:
-    image: ghcr.io/canner/wren-engine:${WREN_ENGINE_VERSION}
+  sql-engine:
+    image: ghcr.io/miroslav77777/analitik-sql-engine:${SQL_ENGINE_VERSION}
     restart: on-failure
     platform: ${PLATFORM}
     expose:
-      - ${WREN_ENGINE_PORT}
-      - ${WREN_ENGINE_SQL_PORT}
+      - ${SQL_ENGINE_PORT}
+      - ${SQL_ENGINE_SQL_PORT}
     volumes:
       - data:/usr/src/app/etc
       - ${PROJECT_DIR}/data:/usr/src/app/data
     networks:
-      - wren
+      - analitik
     depends_on:
       - bootstrap
 
   ibis-server:
-    image: ghcr.io/canner/wren-engine-ibis:${IBIS_SERVER_VERSION}
+    image: ghcr.io/miroslav77777/analitik-ibis-server:${IBIS_SERVER_VERSION}
     restart: on-failure
     platform: ${PLATFORM}
     expose:
       - ${IBIS_SERVER_PORT}
     environment:
-      WREN_ENGINE_ENDPOINT: http://wren-engine:${WREN_ENGINE_PORT}
+      WREN_ENGINE_ENDPOINT: http://sql-engine:${SQL_ENGINE_PORT}
     volumes:
       - ${LOCAL_STORAGE:-.}:/usr/src/app/data
     networks:
-      - wren
+      - analitik
 
-  wren-ai-service:
+  ai-service:
     build:
-      context: ../wren-ai-service
+      context: ../ai-service
       dockerfile: docker/Dockerfile
-    image: wren-ai-service-deepseek:local
+    image: analitik-ai-service:local
     restart: on-failure
     platform: ${PLATFORM}
     expose:
-      - ${WREN_AI_SERVICE_PORT}
+      - ${AI_SERVICE_PORT}
     ports:
-      - ${AI_SERVICE_FORWARD_PORT}:${WREN_AI_SERVICE_PORT}
+      - ${AI_SERVICE_FORWARD_PORT}:${AI_SERVICE_PORT}
     environment:
-      # sometimes the console won't show print messages,
-      # using PYTHONUNBUFFERED: 1 can fix this
       PYTHONUNBUFFERED: 1
       CONFIG_PATH: /app/config.yaml
     env_file:
@@ -67,9 +66,9 @@ services:
     volumes:
       - ${PROJECT_DIR}/config.yaml:/app/config.yaml:ro
       - ${PROJECT_DIR}/data:/app/data:ro
-      - ../wren-ai-service/skills:/app/skills
+      - ../ai-service/skills:/app/skills
     networks:
-      - wren
+      - analitik
     depends_on:
       - qdrant
 
@@ -82,7 +81,7 @@ services:
     volumes:
       - data:/qdrant/storage
     networks:
-      - wren
+      - analitik
 
   drawio:
     image: jgraph/drawio:latest
@@ -90,7 +89,7 @@ services:
     expose:
       - 8080
     networks:
-      - wren
+      - analitik
 
   nginx:
     image: nginx:alpine
@@ -100,48 +99,43 @@ services:
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
-      - wren
+      - analitik
     depends_on:
-      - wren-ui
+      - ui
       - drawio
 
-  wren-ui:
-    build: ../wren-ui
-    image: wren-ui:local
+  ui:
+    build: ../ui
+    image: analitik-ui:local
     restart: on-failure
     environment:
       DB_TYPE: sqlite
-      # /app is the working directory in the container
       SQLITE_FILE: /app/data/db.sqlite3
-      WREN_ENGINE_ENDPOINT: http://wren-engine:${WREN_ENGINE_PORT}
-      WREN_AI_ENDPOINT: http://wren-ai-service:${WREN_AI_SERVICE_PORT}
+      SQL_ENGINE_ENDPOINT: http://sql-engine:${SQL_ENGINE_PORT}
+      AI_SERVICE_ENDPOINT: http://ai-service:${AI_SERVICE_PORT}
       IBIS_SERVER_ENDPOINT: http://ibis-server:${IBIS_SERVER_PORT}
       DRAWIO_ENDPOINT: http://drawio:8080
-      # this is for telemetry to know the model, i think ai-service might be able to provide a endpoint to get the information
       GENERATION_MODEL: ${GENERATION_MODEL}
-      # telemetry
-      WREN_ENGINE_PORT: ${WREN_ENGINE_PORT}
-      WREN_AI_SERVICE_VERSION: ${WREN_AI_SERVICE_VERSION}
-      WREN_UI_VERSION: ${WREN_UI_VERSION}
-      WREN_ENGINE_VERSION: ${WREN_ENGINE_VERSION}
+      SQL_ENGINE_PORT: ${SQL_ENGINE_PORT}
+      AI_SERVICE_VERSION: ${AI_SERVICE_VERSION}
+      UI_VERSION: ${UI_VERSION}
+      SQL_ENGINE_VERSION: ${SQL_ENGINE_VERSION}
       USER_UUID: ${USER_UUID}
       POSTHOG_API_KEY: ${POSTHOG_API_KEY}
       POSTHOG_HOST: ${POSTHOG_HOST}
       TELEMETRY_ENABLED: ${TELEMETRY_ENABLED}
-      # client side
       NEXT_PUBLIC_USER_UUID: ${USER_UUID}
       NEXT_PUBLIC_POSTHOG_API_KEY: ${POSTHOG_API_KEY}
       NEXT_PUBLIC_POSTHOG_HOST: ${POSTHOG_HOST}
       NEXT_PUBLIC_TELEMETRY_ENABLED: ${TELEMETRY_ENABLED}
       EXPERIMENTAL_ENGINE_RUST_VERSION: ${EXPERIMENTAL_ENGINE_RUST_VERSION}
-      # configs
-      WREN_PRODUCT_VERSION: ${WREN_PRODUCT_VERSION}
+      PRODUCT_VERSION: ${PRODUCT_VERSION}
     expose:
       - 3000
     volumes:
       - data:/app/data
     networks:
-      - wren
+      - analitik
     depends_on:
-      - wren-ai-service
-      - wren-engine
+      - ai-service
+      - sql-engine

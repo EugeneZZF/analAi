@@ -55,12 +55,12 @@ models:
 
 ---
 type: engine
-provider: wren_ui
-endpoint: http://wren-ui:3000
+provider: ui_engine
+endpoint: http://ui:3000
 
 ---
 type: engine
-provider: wren_ibis
+provider: ibis_engine
 endpoint: http://ibis-server:8000
 
 ---
@@ -92,15 +92,15 @@ pipes:
     document_store: qdrant
   - name: sql_generation
     llm: litellm_llm.default
-    engine: wren_ui
+    engine: ui_engine
     document_store: qdrant
   - name: sql_correction
     llm: litellm_llm.default
-    engine: wren_ui
+    engine: ui_engine
     document_store: qdrant
   - name: followup_sql_generation
     llm: litellm_llm.default
-    engine: wren_ui
+    engine: ui_engine
     document_store: qdrant
   - name: sql_answer
     llm: litellm_llm.default
@@ -112,7 +112,7 @@ pipes:
     llm: litellm_llm.default
   - name: question_recommendation_sql_generation
     llm: litellm_llm.default
-    engine: wren_ui
+    engine: ui_engine
     document_store: qdrant
   - name: intent_classification
     llm: litellm_llm.default
@@ -132,7 +132,7 @@ pipes:
   - name: preprocess_sql_data
     llm: litellm_llm.default
   - name: sql_executor
-    engine: wren_ui
+    engine: ui_engine
   - name: chart_generation
     llm: litellm_llm.default
   - name: chart_adjustment
@@ -147,7 +147,7 @@ pipes:
     llm: litellm_llm.default
   - name: sql_regeneration
     llm: litellm_llm.default
-    engine: wren_ui
+    engine: ui_engine
   - name: instructions_indexing
     embedder: litellm_embedder.default
     document_store: qdrant
@@ -155,7 +155,7 @@ pipes:
     embedder: litellm_embedder.default
     document_store: qdrant
   - name: sql_functions_retrieval
-    engine: wren_ibis
+    engine: ibis_engine
     document_store: qdrant
   - name: project_meta_indexing
     document_store: qdrant
@@ -164,12 +164,12 @@ pipes:
   - name: sql_diagnosis
     llm: litellm_llm.default
   - name: sql_knowledge_retrieval
-    engine: wren_ibis
+    engine: ibis_engine
     document_store: qdrant
 
 ---
 settings:
-  doc_endpoint: https://docs.getwren.ai
+  doc_endpoint: ""
   is_oss: true
   engine_timeout: 30
   column_indexing_batch_size: 50

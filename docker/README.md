@@ -1,42 +1,24 @@
-## Service
+## Сервисы Docker Compose
 
-- `wren-engine`: the engine service. check out example here: [wren-engine
-  /example](https://github.com/Canner/wren-engine/tree/main/example)
-- `wren-ai-service`: the AI service.
-- `qdrant`: the vector store ai service is using.
-- `wren-ui`: the UI service.
-- `bootstrap`: put required files to volume for engine service.
+- `sql-engine` — семантический SQL-движок выполнения запросов.
+- `ibis-server` — сервер коннекторов к источникам данных.
+- `ai-service` — сервис AI-пайплайнов (FastAPI, LangGraph, RAG, Text-to-SQL, Draw.io).
+- `qdrant` — векторное хранилище для семантического слоя, инструкций и SQL-пар.
+- `ui` — веб-интерфейс Аналитик AI (Next.js + Apollo GraphQL).
+- `drawio` — встроенный контейнер редактора диаграмм Draw.io.
+- `nginx` — единый reverse-proxy для UI, SSE-стриминга и Draw.io.
+- `bootstrap` — инициализация конфигурационных файлов и директории `mdl`.
 
-## Volume
+## Быстрый запуск
 
-Shared data using `data` volume.
+1. Скопируйте `.env.example` в `.env` и укажите API-ключ выбранного LLM-провайдера (`DEEPSEEK_API_KEY`, `OPENAI_API_KEY` и т.д.).
+2. Скопируйте `config.example.yaml` (или `config.ollama.example.yaml`) в `config.yaml` и настройте модель LLM и эмбеддер.
+3. Запустите сервисы: `docker compose --env-file .env up -d --build`.
+4. Остановка сервисов: `docker compose --env-file .env down`.
 
-Path structure as following:
+### Дополнительно
 
-- `/mdl`
-  - `*.json` (will put `sample.json` during bootstrap)
-- `accounts`
-- `config.properties`
-
-## Network
-
-- Check out [Network drivers overview](https://docs.docker.com/engine/network/drivers/) to learn more about `bridge` network driver.
-
-## How to start with OpenAI
-
-1. copy `.env.example` to `.env` and modify the OpenAI API key.
-2. copy `config.example.yaml` to `config.yaml` for AI service configuration.
-3. start all services: `docker-compose --env-file .env up -d`.
-4. stop all services: `docker-compose --env-file .env down`.
-
-### Optional
-
-- If your port 3000 is occupied, you can modify the `HOST_PORT` in `.env`.
-
-## How to start with custom LLM
-
-To start with a custom LLM, the process is similar to starting with OpenAI. The main difference is that you need to modify the `config.yaml` file
-that we created on the previous step. After modifying the file, you can restart the services by running `docker-compose --env-file .env up -d --force-recreate wren-ai-service`.
-
-For detailed information on how to modify the configuration for different LLM providers and models, please refer to the [AI Service Configuration](../wren-ai-service/docs/configuration.md).
-This guide provides comprehensive instructions on setting up various LLM providers, embedders, and other components of the AI service.
+- Если порт `3000` занят, измените переменную `HOST_PORT` в `.env`.
+- После изменения `config.yaml` перезапустите AI-сервис командой:
+  `docker compose --env-file .env up -d --force-recreate ai-service`
+- Подробное описание настройки провайдеров LLM и эмбеддеров приведено в [ai-service/docs/configuration.md](../ai-service/docs/configuration.md).
