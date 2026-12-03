@@ -1,0 +1,96 @@
+version: "3.8"
+
+volumes:
+  data:
+
+networks:
+  analitik:
+    driver: bridge
+
+services:
+  sql-engine:
+    image: ghcr.io/miroslav77777/analitik-sql-engine:${SQL_ENGINE_VERSION}
+    pull_policy: missing
+    platform: ${PLATFORM}
+    ports:
+      - ${SQL_ENGINE_SQL_PORT}:${SQL_ENGINE_SQL_PORT}
+      - ${SQL_ENGINE_PORT}:${SQL_ENGINE_PORT}
+    volumes:
+      - ./etc:/usr/src/app/etc
+    networks:
+      - analitik
+
+  ibis-server:
+    image: ghcr.io/miroslav77777/analitik-ibis-server:${IBIS_SERVER_VERSION}
+    pull_policy: missing
+    platform: ${PLATFORM}
+    ports:
+      - ${IBIS_SERVER_PORT}:${IBIS_SERVER_PORT}
+    environment:
+      WREN_ENGINE_ENDPOINT: http://sql-engine:${SQL_ENGINE_PORT}
+      LOG_LEVEL: DEBUG
+    networks:
+      - analitik
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.0
+    pull_policy: missing
+    ports:
+      - 6333:6333
+      - 6334:6334
+    networks:
+      - analitik
+
+  ui:
+    image: analitik-ui:${UI_VERSION}
+    pull_policy: missing
+    platform: ${PLATFORM}
+    environment:
+      DB_TYPE: sqlite
+      # /app is the working directory in the container
+      SQLITE_FILE: /app/data/db.sqlite3
+      SQL_ENGINE_ENDPOINT: http://sql-engine:${SQL_ENGINE_PORT}
+      AI_SERVICE_ENDPOINT: http://host.docker.internal:${AI_SERVICE_PORT}
+      IBIS_SERVER_ENDPOINT: http://ibis-server:${IBIS_SERVER_PORT}
+      GENERATION_MODEL: ${GENERATION_MODEL}
+      # telemetry
+      SQL_ENGINE_PORT: ${SQL_ENGINE_PORT}
+      AI_SERVICE_VERSION: ${AI_SERVICE_VERSION}
+      UI_VERSION: ${UI_VERSION}
+      SQL_ENGINE_VERSION: ${SQL_ENGINE_VERSION}
+      USER_UUID: ${USER_UUID}
+      POSTHOG_API_KEY: ${POSTHOG_API_KEY}
+      POSTHOG_HOST: ${POSTHOG_HOST}
+      TELEMETRY_ENABLED: ${TELEMETRY_ENABLED}
+      # client side
+      NEXT_PUBLIC_USER_UUID: ${USER_UUID}
+      NEXT_PUBLIC_POSTHOG_API_KEY: ${POSTHOG_API_KEY}
+      NEXT_PUBLIC_POSTHOG_HOST: ${POSTHOG_HOST}
+      NEXT_PUBLIC_TELEMETRY_ENABLED: ${TELEMETRY_ENABLED}
+      # configs
+      PRODUCT_VERSION: ${PRODUCT_VERSION}
+
+    ports:
+      - ${UI_PORT}:3000
+    volumes:
+      - ./etc:/app/data
+    networks:
+      - analitik
+    depends_on:
+      - sql-engine
+      - ibis-server
+
+  postgres:
+    image: postgres:14-alpine
+    platform: ${PLATFORM}
+    ports:
+      - 5432:5432
+    volumes:
+      - data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=test
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    networks:
+      - analitik

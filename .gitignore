@@ -1,102 +1,70 @@
-# wren-ai-service
-wren-ai-service/.env.*
-wren-ai-service/config.yaml*
-!wren-ai-service/.env.*.example
-!wren-ai-service/src/eval/wren-engine/.env
-wren-ai-service/src/eval/wren-engine/**/config.properties
-wren-ai-service/src/eval/wren-engine/etc/mdl/*
-wren-ai-service/src/eval/wren-engine/etc/duckdb
-wren-ai-service/src/eval/wren-engine/etc/archived
-wren-ai-service/src/eval/data
-wren-ai-service/**/outputs/
-wren-ai-service/**/spider/
-wren-ai-service/tests/data/usecases/
-!wren-ai-service/**/metrics/spider/
-!wren-ai-service/tests/data
-!wren-ai-service/src/eval/data/book_2*.json
-!wren-ai-service/src/eval/data/baseball_1*.json
-!wren-ai-service/src/eval/data/college_3*.json
-!wren-ai-service/src/eval/data/college_3_optimal_ddl.json
-wren-ai-service/*.csv
-wren-ai-service/*.json
-wren-ai-service/assertion.log
-wren-ai-service/redis.*
-wren-ai-service/demo/spider
-wren-ai-service/demo/poetry.lock
-wren-ai-service/demo/custom_dataset
-wren-ai-service/demo/.env
-wren-ai-service/tools/dev/etc/**
-.deepeval-cache.json
-.deepeval_telemtry.txt
-docker/config.yaml
-docker/docker-compose-local.yaml
-docker/data
+# ai-service
+ai-service/.env.*
+ai-service/config.yaml*
+!ai-service/.env.*.example
+!ai-service/src/eval/sql-engine/.env
+ai-service/src/eval/sql-engine/**/config.properties
+ai-service/src/eval/sql-engine/etc/mdl/*
+ai-service/src/eval/sql-engine/etc/duckdb
+ai-service/src/eval/sql-engine/etc/archived
+ai-service/src/eval/data
+ai-service/**/outputs/
+ai-service/**/spider/
+ai-service/tests/data/usecases/
+!ai-service/**/metrics/spider/
+!ai-service/tests/data
+!ai-service/src/eval/data/book_2*.json
+!ai-service/src/eval/data/baseball_1*.json
+!ai-service/src/eval/data/college_3*.json
+!ai-service/src/eval/data/college_3_optimal_ddl.json
+ai-service/*.csv
+ai-service/*.json
+ai-service/assertion.log
+ai-service/redis.*
+ai-service/demo/spider
+ai-service/demo/poetry.lock
+ai-service/demo/custom_dataset
+ai-service/demo/.env
+ai-service/tools/dev/etc/**
 
-# python
-.python-version
-
-# cache
-__pycache__
-local_cache
-.ruff_cache
-.pytest_cache
-
-# ide
-.idea
-.vscode/
-
-# os
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+.venv
+.pytest_cache/
+.ruff_cache/
 .DS_Store
-__MACOSX/
-*.pem
 
-# sqlite
-*.sqlite
+# Logs and databases
+*.log
 *.sqlite3
+*.sqlite3-journal
+db.sqlite3*
 
-# ui
-## dependencies
-node_modules
+# Node / UI
+node_modules/
+ui/coverage
+ui/test-results
+ui/playwright-report
+ui/e2e/e2e.config.json
+ui/.next
+ui/out
+ui/.yarn/install-state.gz
+ui/build
 .pnp
 .pnp.js
 
-## testing
-wren-ui/coverage
-wren-ui/test-results
-wren-ui/playwright-report
-wren-ui/e2e/e2e.config.json
+# Env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+docker/.env
+docker/config.yaml
+!ai-service/tools/.env.example
 
-## next.js
-wren-ui/.next
-wren-ui/out
-
-wren-ui/.yarn/install-state.gz
-
-## production
-wren-ui/build
-
-## debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-## local env files
-.env*.local
-.env*
-.env.ai
-
-## vercel
-.vercel
-
-## typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# wren-launcher
-wren-launcher/dist
-wren-launcher/main
-
-## temporary files
-.tmp
-
-!wren-ai-service/tools/.env.example
+# launcher
+launcher/dist
+launcher/main

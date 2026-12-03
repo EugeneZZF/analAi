@@ -1,4 +1,4 @@
-# Архитектура проекта Аналитик AI и сервиса `wren-ai-service`
+# Архитектура проекта Аналитик AI и сервиса `ai-service`
 
 ## 1. Что это за проект
 
@@ -8,23 +8,23 @@
 
 ### Структура монорепозитория
 
-- `wren-ui` — веб-интерфейс на Next.js / TypeScript и GraphQL (Apollo), через который пользователь работает с моделями данных, дашбордами и чатом.
-- `wren-ai-service` — Python-сервис на базе FastAPI (порт по умолчанию `5556`), отвечающий за RAG, оркестрацию LLM-пайплайнов, генерацию SQL, графиков, рекомендаций и ответов.
-- `wren-engine` — семантический движок выполнения SQL-запросов поверх подключённых источников данных (PostgreSQL, BigQuery, Snowflake, DuckDB, ClickHouse и др.).
-- `wren-mdl` — JSON-схема (`mdl.schema.json`) для описания семантических моделей.
-- `wren-launcher` — CLI-утилита на Go для локального запуска стека.
+- `ui` — веб-интерфейс на Next.js / TypeScript и GraphQL (Apollo), через который пользователь работает с моделями данных, дашбордами и чатом.
+- `ai-service` — Python-сервис на базе FastAPI (порт по умолчанию `5556`), отвечающий за RAG, оркестрацию LLM-пайплайнов, генерацию SQL, графиков, рекомендаций и ответов.
+- `sql-engine` (подключается как Docker-сервис) — семантический движок выполнения SQL-запросов поверх подключённых источников данных (PostgreSQL, BigQuery, Snowflake, DuckDB, ClickHouse и др.).
+- `mdl` — JSON-схема (`mdl.schema.json`) для описания семантических моделей.
+- `launcher` — CLI-утилита на Go для локального запуска стека.
 - `deployment` / `docker` — манифесты Kubernetes (Kustomize) и Docker Compose.
 
-> Визуальная UML-диаграмма классов сервиса `wren-ai-service/src` находится в файле [class-diagram.drawio](file:///Users/miroslav/Desktop/analAi/class-diagram.drawio) (разбита на 4 вкладки: *High-Level Architecture*, *Services Layer*, *Core & Providers*, *Pipelines*).
+> Визуальная UML-диаграмма классов сервиса `ai-service/src` находится в файле [class-diagram.drawio](file:///Users/miroslav/Desktop/analAi/class-diagram.drawio) (разбита на 4 вкладки: *High-Level Architecture*, *Services Layer*, *Core & Providers*, *Pipelines*).
 
 ---
 
-## 2. Общая слоистая архитектура `wren-ai-service`
+## 2. Общая слоистая архитектура `ai-service`
 
-Точка входа сервиса — [wren-ai-service/src/__main__.py](file:///Users/miroslav/Desktop/analAi/wren-ai-service/src/__main__.py). При запуске FastAPI-приложения (`lifespan`):
-1. Загружаются настройки (`Settings` из [config.py](file:///Users/miroslav/Desktop/analAi/wren-ai-service/src/config.py) и `config.yaml`).
+Точка входа сервиса — [ai-service/src/__main__.py](file:///Users/miroslav/Desktop/analAi/ai-service/src/__main__.py). При запуске FastAPI-приложения (`lifespan`):
+1. Загружаются настройки (`Settings` из [config.py](file:///Users/miroslav/Desktop/analAi/ai-service/src/config.py) и `config.yaml`).
 2. Инициализируются компоненты провайдеров и пайплайнов (`generate_components(settings.components)`).
-3. Собирается DI-контейнер `ServiceContainer` и метаданные `ServiceMetadata` ([globals.py](file:///Users/miroslav/Desktop/analAi/wren-ai-service/src/globals.py)).
+3. Собирается DI-контейнер `ServiceContainer` и метаданные `ServiceMetadata` ([globals.py](file:///Users/miroslav/Desktop/analAi/ai-service/src/globals.py)).
 4. Подключается трассировка Langfuse (`init_langfuse`) и роутеры API `/v1` (`src/web/v1/routers`).
 
 Архитектура разделена на 4 основных слоя:
@@ -34,14 +34,14 @@ Web API (/v1 routers)
    └──► Services Layer (ServiceContainer, 14 бизнес-сервисов, DTO)
            └──► Pipelines Layer (Generation, Indexing, Retrieval)
                    └──► Core Layer (BasicPipeline, PipelineComponent, абстракции)
-                           └──► Providers & Engines Layer (LiteLLM, FastEmbed, Qdrant, WrenEngine)
+                           └──► Providers & Engines Layer (LiteLLM, FastEmbed, Qdrant, SqlEngine)
 ```
 
 ---
 
 ## 3. Подробное описание слоёв
 
-### 3.1. Web & Services Layer (`wren-ai-service/src/web/v1/` и `globals.py`)
+### 3.1. Web & Services Layer (`ai-service/src/web/v1/` и `globals.py`)
 
 Слой принимает HTTP-запросы через FastAPI-роутеры (`web/v1/routers/`), управляет асинхронным выполнением задач, кэшированием результатов, стримингом (SSE) и передаёт управление в пайплайны.
 
@@ -74,7 +74,7 @@ Web API (/v1 routers)
 
 ---
 
-### 3.2. Core Layer (`wren-ai-service/src/core/`)
+### 3.2. Core Layer (`ai-service/src/core/`)
 
 Слой задаёт контракты и базовые строительные блоки, отвязывая бизнес-логику пайплайнов от конкретных LLM, эмбеддеров, векторных БД и SQL-движков.
 
@@ -90,7 +90,7 @@ Web API (/v1 routers)
 
 ---
 
-### 3.3. Pipelines Layer (`wren-ai-service/src/pipelines/`)
+### 3.3. Pipelines Layer (`ai-service/src/pipelines/`)
 
 Все классы этого слоя наследуются от `BasicPipeline` и разделены на три подслоя:
 
@@ -129,7 +129,7 @@ Web API (/v1 routers)
 
 ---
 
-### 3.4. Providers & Engines Layer (`wren-ai-service/src/providers/`)
+### 3.4. Providers & Engines Layer (`ai-service/src/providers/`)
 
 Конкретные реализации абстракций из `core/`:
 
@@ -142,10 +142,10 @@ Web API (/v1 routers)
 - **Document Store (`providers/document_store/qdrant.py`)**:
   - `QdrantProvider` — управление коллекциями Qdrant.
   - `AsyncQdrantDocumentStore` и `AsyncQdrantEmbeddingRetriever` — асинхронная запись, удаление и векторный поиск документов.
-- **SQL Engines (`providers/engine/wren.py`)**:
-  - `WrenUI` — выполнение SQL через API `wren-ui`.
-  - `WrenIbis` — взаимодействие с Ibis-сервером (`execute_sql`, `dry_plan`, `get_func_list`, `get_sql_knowledge`).
-  - `WrenEngine` — прямое выполнение SQL через `wren-engine`.
+- **SQL Engines (`providers/engine/sql_engine.py`)**:
+  - `AnalitikUI` — выполнение SQL через API `ui`.
+  - `IbisEngine` — взаимодействие с Ibis-сервером (`execute_sql`, `dry_plan`, `get_func_list`, `get_sql_knowledge`).
+  - `SqlEngine` — прямое выполнение SQL через `sql-engine`.
 
 ---
 

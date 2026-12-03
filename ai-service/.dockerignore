@@ -1,0 +1,7 @@
+*
+!src
+!skills
+!entrypoint.sh
+!pyproject.toml
+!poetry.lock
+src/eval

@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ui-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ui
+  template:
+    metadata:
+      labels:
+        app: ui
+    spec:
+      containers:
+
+        - name: ui
+          image: analitik-ui:0.5.6
+          env:
+            - name: DB_TYPE
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: UI_DB_TYPE
+            - name: SQL_ENGINE_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: SQL_ENGINE_ENDPOINT
+            - name: AI_SERVICE_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: AI_SERVICE_ENDPOINT
+            - name: GENERATION_MODEL
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: GENERATION_MODEL
+            - name: PG_URL
+              valueFrom:
+                secretKeyRef:
+                  name: analitik-ai-secrets
+                  key: PG_URL
+            # telemetry
+            - name: SQL_ENGINE_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: SQL_ENGINE_PORT
+            - name: AI_SERVICE_VERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: AI_SERVICE_VERSION
+            - name: UI_VERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: UI_VERSION
+            - name: SQL_ENGINE_VERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: SQL_ENGINE_VERSION
+            - name: USER_UUID
+              valueFrom:
+                secretKeyRef:
+                  name: analitik-ai-secrets
+                  key: USER_UUID
+            - name: POSTHOG_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: analitik-ai-secrets
+                  key: POSTHOG_API_KEY
+            - name: POSTHOG_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: analitik-ai-secrets
+                  key: POSTHOG_HOST
+            - name: TELEMETRY_ENABLED
+              valueFrom: 
+                configMapKeyRef:
+                  name: analitik-config
+                  key: TELEMETRY_ENABLED
+            # client side
+            - name: NEXT_PUBLIC_USER_UUID
+              valueFrom:
+                secretKeyRef:
+                  name: analitik-ai-secrets
+                  key: USER_UUID
+            - name: NEXT_PUBLIC_POSTHOG_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: analitik-ai-secrets
+                  key: POSTHOG_API_KEY
+            - name: NEXT_PUBLIC_POSTHOG_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: analitik-ai-secrets
+                  key: POSTHOG_HOST
+            - name: NEXT_PUBLIC_TELEMETRY_ENABLED
+              valueFrom: 
+                configMapKeyRef:
+                  name: analitik-config
+                  key: TELEMETRY_ENABLED
+            # configs
+            - name: PRODUCT_VERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: PRODUCT_VERSION
+            - name: IBIS_SERVER_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: IBIS_SERVER_ENDPOINT
+          ports:
+            - containerPort: 3000

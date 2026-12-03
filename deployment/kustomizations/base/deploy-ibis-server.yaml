@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ibis-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ibis
+  template:
+    metadata:
+      labels:
+        app: ibis
+    spec:
+      containers:
+        - name: ibis
+          image: ghcr.io/miroslav77777/analitik-ibis-server:0.5.0
+          env:
+            - name: WREN_ENGINE_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: SQL_ENGINE_ENDPOINT
+            - name: LOGGING_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: LOGGING_LEVEL
+          ports:
+            - containerPort: 8000

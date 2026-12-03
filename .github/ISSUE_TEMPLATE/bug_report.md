@@ -27,18 +27,18 @@ If applicable, add screenshots to help explain your problem.
 - OS: [e.g. iOS]
 - Browser [e.g. chrome, safari]
 
-**Wren AI Information**
+**Analitik AI Information**
 - Version: [e.g, 0.1.0]
 
 **Additional context**
 Add any other context about the problem here.
 
 **Relevant log output**
-- Please share `config.yaml` with us, it should be located at `~/.wrenai/config.yaml`.
+- Please share `config.yaml` with us, it should be located at `~/.analitik-ai/config.yaml`.
 - Please share your logs with us with the following command:
     ```bash
-    docker logs wrenai-wren-ui-1 >& wrenai-wren-ui.log && \
-    docker logs wrenai-wren-ai-service-1 >& wrenai-wren-ai-service.log && \
-    docker logs wrenai-wren-engine-1 >& wrenai-wren-engine.log && \
-    docker logs wrenai-ibis-server-1 >& wrenai-ibis-server.log
+    docker logs analitik-ai-ui-1 >& analitik-ai-ui.log && \
+    docker logs analitik-ai-ai-service-1 >& analitik-ai-ai-service.log && \
+    docker logs analitik-ai-sql-engine-1 >& analitik-ai-sql-engine.log && \
+    docker logs analitik-ai-ibis-server-1 >& analitik-ai-ibis-server.log
     ```

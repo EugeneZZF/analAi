@@ -141,6 +141,6 @@ docker compose up -d --build
 Unit-тесты движка Draw.io (проверка валидности XML, отсутствия геометрических пересечений bounding-box, локальных координат в дорожках и ссылочной целостности рёбер) и LangGraph-пайплайна системного аналитика:
 
 ```bash
-cd wren-ai-service
+cd ai-service
 PYTHONPATH=. .venv/bin/pytest -v tests/pytest/test_analyst_drawio.py tests/pytest/test_analyst_pipeline.py
 ```

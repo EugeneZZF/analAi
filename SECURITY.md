@@ -1,20 +1,15 @@
-# Security Policy
-## Reporting a Vulnerability
+# Политика безопасности
 
-If you believe you have found a security vulnerability in any Canner-owned repository, please report it to us through coordinated disclosure.
+## Сообщение об уязвимости
 
-**Please do not report security vulnerabilities through public GitHub issues, discussions, or pull requests.**
+**Не публикуйте информацию об уязвимостях в открытых Issues, Discussions или Pull Requests.**
 
-Instead, please send an email to contact[@]cannerdata.com.
+Сообщите об уязвимости приватно через [GitHub Security Advisories](https://github.com/EugeneZZF/analAi/security/advisories/new) репозитория проекта.
 
-Please include as much of the information listed below as you can to help us better understand and resolve the issue:
+По возможности укажите:
 
-  * The type of issue (e.g., buffer overflow, SQL injection, or cross-site scripting)
-  * Full paths of source file(s) related to the manifestation of the issue
-  * The location of the affected source code (tag/branch/commit or direct URL)
-  * Any special configuration required to reproduce the issue
-  * Step-by-step instructions to reproduce the issue
-  * Proof-of-concept or exploit code (if possible)
-  * Impact of the issue, including how an attacker might exploit the issue
-
-This information will help us triage your report more quickly.
+- тип проблемы (SQL-инъекция, XSS, обход авторизации и т.д.);
+- пути к затронутым файлам исходного кода;
+- ветку / коммит, в котором воспроизводится проблема;
+- необходимую конфигурацию и пошаговые инструкции для воспроизведения;
+- proof-of-concept (если есть) и оценку возможного ущерба.

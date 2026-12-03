@@ -4,10 +4,10 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
-      - "wren-ui/src/**"
+      - "ui/src/**"
       - "deployment/**"
-      - "wren-launcher/**"
-      - "wren-ai-service/**"
+      - "launcher/**"
+      - "ai-service/**"
       - "docker/**"
 
 jobs:
@@ -36,9 +36,9 @@ jobs:
 
             // Define label colors
             const labelColors = {
-              'wren-ui': 'f29513',        // Orange
-              'launcher': 'f29513',       // Orange (same as wren-ui)
-              'wren-ai-service': 'f29513', // Orange (same as wren-ui)
+              'ui': 'f29513',        // Orange
+              'launcher': 'f29513',       // Orange (same as ui)
+              'ai-service': 'f29513', // Orange (same as ui)
               'deployment': '0075ca',     // Blue
               'ai-env-changed': 'd73a4a',  // Red
               'ui-env-changed': 'd73a4a'   // Red
@@ -47,19 +47,19 @@ jobs:
 
             // Check for files in specific directories
             for (const file of changedFiles) {
-              if (file.startsWith('wren-ui/src/')) {
-                labels.add('wren-ui');
+              if (file.startsWith('ui/src/')) {
+                labels.add('ui');
               } else if (file.startsWith('deployment/')) {
                 labels.add('deployment');
-              } else if (file.startsWith('wren-launcher/')) {
+              } else if (file.startsWith('launcher/')) {
                 labels.add('launcher');
-              } else if (file.startsWith('wren-ai-service/')) {
-                labels.add('wren-ai-service');
+              } else if (file.startsWith('ai-service/')) {
+                labels.add('ai-service');
               } 
               if (file.startsWith('docker/') && file.includes('.example')) {
                 labels.add('ai-env-changed'); 
               }
-              if (file.startsWith('wren-ui/src/apollo/server/config.ts')) {
+              if (file.startsWith('ui/src/apollo/server/config.ts')) {
                 labels.add('ui-env-changed');
               }
             }

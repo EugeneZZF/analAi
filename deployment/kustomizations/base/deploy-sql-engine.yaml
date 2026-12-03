@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sql-engine-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sql-engine
+  template:
+    metadata:
+      labels:
+        app: sql-engine
+    spec:
+      volumes:
+        - name: analitik-data
+          persistentVolumeClaim:
+            claimName: analitik-data-pvc
+      initContainers:
+        - name: bootstrap
+          image: analitik-bootstrap:0.1.4
+          env:
+            - name: DATA_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: analitik-config
+                  key: SQL_ENGINE_DATA_PATH
+            - name: PG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: analitik-ai-postgresql
+                  key: postgres-password
+            - name: PG_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: analitik-ai-secrets
+                  key: PG_USERNAME
+          volumeMounts:
+            - name: analitik-data
+              mountPath: /app/data
+          command: ["/bin/sh", "/app/init.sh"]
+      containers:
+        - name: sql-engine
+          image: ghcr.io/miroslav77777/analitik-sql-engine:0.4.4
+          ports:
+            - containerPort: 8080
+            - containerPort: 7432
+          volumeMounts:
+            - name: analitik-data
+              mountPath: /usr/src/app/etc

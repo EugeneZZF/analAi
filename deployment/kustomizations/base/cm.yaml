@@ -1,23 +1,23 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: wren-config
+  name: analitik-config
 data:
-  # Wren Engine Service Port
-  WREN_ENGINE_PORT: "8080"
-  # Wren AI Service Port
-  WREN_AI_SERVICE_PORT: "5555"
+  # SQL Engine Service Port
+  SQL_ENGINE_PORT: "8080"
+  # AI Service Port
+  AI_SERVICE_PORT: "5555"
 
-  WREN_UI_ENDPOINT: http://wren-ui-svc:3000
+  UI_ENDPOINT: http://ui-svc:3000
 
-  #Release version used by wren ui https://github.com/Canner/WrenAI/blob/main/docker/docker-compose.yaml#L85-L88
-  WREN_PRODUCT_VERSION: "0.12.0"
-  WREN_ENGINE_VERSION: "0.12.3"
-  WREN_AI_SERVICE_VERSION: "0.12.1"
-  WREN_UI_VERSION: "0.17.6"
+  #Release version used by analitik ui https://github.com/EugeneZZF/analAi
+  PRODUCT_VERSION: "0.12.0"
+  SQL_ENGINE_VERSION: "0.12.3"
+  AI_SERVICE_VERSION: "0.12.1"
+  UI_VERSION: "0.17.6"
 
   # Document store related
-  QDRANT_HOST: "wren-qdrant"
+  QDRANT_HOST: "analitik-qdrant"
 
   # Telemetry
   POSTHOG_HOST: "https://app.posthog.com"
@@ -26,27 +26,27 @@ data:
   GENERATION_MODEL: "gpt-4o-mini-2024-07-18"
 
   # service endpoints of AI service & engine service
-  WREN_ENGINE_ENDPOINT: "http://wren-engine-svc:8080"
-  WREN_AI_ENDPOINT: "http://wren-ai-service-svc:5555"
-  #WREN_AI_ENDPOINT: "http://wren-ai-service-svc.ai-system.svc.cluster.local:5555"
+  SQL_ENGINE_ENDPOINT: "http://sql-engine-svc:8080"
+  AI_SERVICE_ENDPOINT: "http://ai-service-svc:5555"
+  #AI_SERVICE_ENDPOINT: "http://ai-service-svc.ai-system.svc.cluster.local:5555"
 
   # "pg" for postgres as UI application database
-  WREN_UI_DB_TYPE: pg
+  UI_DB_TYPE: pg
 
   #For bootstrap
-  WREN_ENGINE_DATA_PATH: "/app/data"
+  SQL_ENGINE_DATA_PATH: "/app/data"
 
-  ### if DB_TYPE = "postgres" you must provide PG_URL string in the *Secret* manifest file (deployment/kustomizations/examples/secret-wren_example.yaml) to connect to postgres
+  ### if DB_TYPE = "postgres" you must provide PG_URL string in the *Secret* manifest file (deployment/kustomizations/examples/secret-analitik_example.yaml) to connect to postgres
 
   #DEBUG, INFO
   LOGGING_LEVEL: INFO
 
-  IBIS_SERVER_ENDPOINT: http://wren-ibis-server-svc:8000
+  IBIS_SERVER_ENDPOINT: http://ibis-server-svc:8000
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: wren-ai-service-config
+  name: ai-service-config
 data:
   config.yaml: |
     type: llm
@@ -106,18 +106,18 @@ data:
 
     ---
     type: engine
-    provider: wren_ui
-    endpoint: http://wren-ui-svc:3000
+    provider: ui_engine
+    endpoint: http://ui-svc:3000
 
     ---
     type: engine
-    provider: wren_ibis
-    endpoint: http://wren-ibis-server-svc:8000
+    provider: ibis_engine
+    endpoint: http://ibis-server-svc:8000
 
     ---
     type: document_store
     provider: qdrant
-    location: http://wren-qdrant:6333
+    location: http://analitik-qdrant:6333
     embedding_model_dim: 3072
     timeout: 120
 
@@ -142,15 +142,15 @@ data:
         document_store: qdrant
       - name: sql_generation
         llm: litellm_llm.default
-        engine: wren_ui
+        engine: ui_engine
         document_store: qdrant
       - name: sql_correction
         llm: litellm_llm.default
-        engine: wren_ui
+        engine: ui_engine
         document_store: qdrant
       - name: followup_sql_generation
         llm: litellm_llm.default
-        engine: wren_ui
+        engine: ui_engine
         document_store: qdrant
       - name: sql_answer
         llm: litellm_llm.default
@@ -162,7 +162,7 @@ data:
         llm: litellm_llm.default
       - name: question_recommendation_sql_generation
         llm: litellm_llm.default
-        engine: wren_ui
+        engine: ui_engine
         document_store: qdrant
       - name: intent_classification
         llm: litellm_llm.default
@@ -182,7 +182,7 @@ data:
       - name: preprocess_sql_data
         llm: litellm_llm.default
       - name: sql_executor
-        engine: wren_ui
+        engine: ui_engine
       - name: chart_generation
         llm: litellm_llm.default
       - name: chart_adjustment
@@ -197,7 +197,7 @@ data:
         llm: litellm_llm.default
       - name: sql_regeneration
         llm: litellm_llm.default
-        engine: wren_ui
+        engine: ui_engine
       - name: instructions_indexing
         embedder: litellm_embedder.default
         document_store: qdrant
@@ -205,7 +205,7 @@ data:
         embedder: litellm_embedder.default
         document_store: qdrant
       - name: sql_functions_retrieval
-        engine: wren_ibis
+        engine: ibis_engine
         document_store: qdrant
       - name: project_meta_indexing
         document_store: qdrant
@@ -216,7 +216,7 @@ data:
 
     ---
     settings:
-      doc_endpoint: https://docs.getwren.ai
+      doc_endpoint: ""
       is_oss: true
       engine_timeout: 30
       column_indexing_batch_size: 50
